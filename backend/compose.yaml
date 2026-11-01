@@ -1,0 +1,33 @@
+# Backend part: the Node.js REST API.
+# Normally started by the central script in the repository root (webshop.ps1 / webshop.sh).
+# Needs the database container on the same network (webshop-network).
+name: webshop-backend
+
+services:
+  backend:
+    build: .
+    image: webshop-backend
+    container_name: webshop-backend
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${BACKEND_HOST_PORT:-8080}:8080"   # your computer: 8080 -> container: 8080
+    volumes:
+      - uploads:/app/uploads                # uploaded product images survive rebuilds
+    healthcheck:
+      # /api/health also pings the database, so "healthy" means the API can really serve requests.
+      # 127.0.0.1 instead of localhost avoids IPv6 resolution surprises.
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  uploads:
+    name: webshop_backend_uploads
+
+networks:
+  default:
+    name: webshop-network
+    external: true                          # created by the central script

@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Environment files contain passwords and secrets - only the *.example templates are committed
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+# Local GitHub credential
+/.github-access-token
+
+# Build output
+/frontend/dist/
+
+# Test reports and coverage (exported copies for submission go to docs/test-results/)
+/backend/coverage/
+/frontend/coverage/
+/frontend/playwright-report/
+/frontend/test-results/
+/frontend/blob-report/
+
+# Images uploaded while running the backend locally
+/backend/uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

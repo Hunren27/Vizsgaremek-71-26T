@@ -1,0 +1,22 @@
+# Frontend part: Nginx serving the compiled React app and proxying /api and /uploads to the backend.
+# Normally started by the central script in the repository root (webshop.ps1 / webshop.sh).
+name: webshop-frontend
+
+services:
+  frontend:
+    build: .
+    image: webshop-frontend
+    container_name: webshop-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_HOST_PORT:-3000}:80"    # your computer: 3000 -> container: 80
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+networks:
+  default:
+    name: webshop-network
+    external: true                          # created by the central script

@@ -1,0 +1,17 @@
+# Let Git normalise line endings of text files
+* text=auto
+
+# Shell scripts run inside Linux containers or bash: they MUST use LF,
+# otherwise they fail with "\r: command not found"
+*.sh text eol=lf
+
+# PowerShell scripts are Windows-native
+*.ps1 text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.mwb binary
