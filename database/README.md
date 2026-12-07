@@ -4,7 +4,12 @@ MySQL 8.4 runs in Docker and is reachable on port 3307 from the host. phpMyAdmin
 
 ## Data model
 
-`products` holds the catalogue. The initial seed adds four demo products.
+- `users` and `account_types` store accounts and distinguish `USER` from `ADMIN`.
+- `products` stores the catalogue and stock.
+- `baskets` and `basket_progress` track `STARTED`, `PAID` and `FULFILLED` baskets.
+- `basket_products` records each product once per basket, with quantity and the checkout unit price.
+
+`PAID` and `FULFILLED` baskets can be listed by `paid_at` for order history. The saved unit price preserves the original price.
 
 ## Data and backups
 

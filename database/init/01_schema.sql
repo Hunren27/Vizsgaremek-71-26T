@@ -1,6 +1,5 @@
 -- =============================================================================
--- SKELETON SCHEMA - one table that proves the whole chain works (DB -> API -> UI).
--- It will be replaced by the full schema described in database/README.md (section 4).
+-- BASIC SHOP SCHEMA - users, products and baskets.
 --
 -- No CREATE DATABASE / USE here: the MySQL image runs this file against the
 -- database named in MYSQL_DATABASE (database/.env).
@@ -10,6 +9,31 @@
 -- every accented character (a, o, u with accents) would be stored double-encoded.
 SET NAMES utf8mb4;
 
+CREATE TABLE account_types (
+    code VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+
+    PRIMARY KEY (code)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_hu_0900_ai_ci;
+
+CREATE TABLE basket_progress (
+    code VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+
+    PRIMARY KEY (code)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_hu_0900_ai_ci;
+
+CREATE TABLE users (
+    id             INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+    name           VARCHAR(200)  NOT NULL,
+    email          VARCHAR(254)  NOT NULL,
+    password_hash  VARCHAR(255)  NOT NULL,
+    account_type   VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'USER',
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_users_email (email),
+    CONSTRAINT fk_users_account_type FOREIGN KEY (account_type)
+        REFERENCES account_types (code)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_hu_0900_ai_ci;
+
 CREATE TABLE products (
     id          INT UNSIGNED  NOT NULL AUTO_INCREMENT,
     name        VARCHAR(200)  NOT NULL,
@@ -18,7 +42,38 @@ CREATE TABLE products (
     stock       INT UNSIGNED  NOT NULL DEFAULT 0,
     created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    image_url   VARCHAR(500)  NULL,
 
     PRIMARY KEY (id),
     CONSTRAINT chk_products_price CHECK (price >= 0)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_hu_0900_ai_ci;
+
+CREATE TABLE baskets (
+    id          INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+    user_id     INT UNSIGNED  NOT NULL,
+    progress    VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'STARTED',
+    created_at  DATETIME      NOT NULL DEFAULT (UTC_TIMESTAMP()),
+    paid_at     DATETIME      NULL, -- UTC; set by checkout
+
+    PRIMARY KEY (id),
+    KEY idx_baskets_user_progress (user_id, progress),
+    CONSTRAINT fk_baskets_user FOREIGN KEY (user_id)
+        REFERENCES users (id),
+    CONSTRAINT fk_baskets_progress FOREIGN KEY (progress)
+        REFERENCES basket_progress (code)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_hu_0900_ai_ci;
+
+CREATE TABLE basket_products (
+    basket_id   INT UNSIGNED  NOT NULL,
+    product_id  INT UNSIGNED  NOT NULL,
+    quantity    INT UNSIGNED  NOT NULL,
+    unit_price  DECIMAL(10,2) NULL, -- price agreed at checkout; NULL while shopping
+
+    PRIMARY KEY (basket_id, product_id),
+    CONSTRAINT fk_basket_products_basket FOREIGN KEY (basket_id)
+        REFERENCES baskets (id),
+    CONSTRAINT fk_basket_products_product FOREIGN KEY (product_id)
+        REFERENCES products (id),
+    CONSTRAINT chk_basket_products_quantity CHECK (quantity > 0),
+    CONSTRAINT chk_basket_products_unit_price CHECK (unit_price >= 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_hu_0900_ai_ci;
