@@ -41,7 +41,7 @@ Open [localhost:3000](http://localhost:3000). On first run, the script copies mi
 
 - [Frontend](frontend/README.md)
 - [Backend](backend/README.md)
-- [Database](database/README.md)
+- [Database](database/README.md) and [ER diagram](database/docs/er-diagram.svg)
 
 ## Planned features
 

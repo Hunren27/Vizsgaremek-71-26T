@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1010" viewBox="0 0 1440 1010" role="img" aria-labelledby="title description">
+  <title id="title">WebShopProject — current database schema</title>
+  <desc id="description">Entity relationship diagram for the six MySQL tables: account_types, users, basket_progress, baskets, products, and basket_products. Every basket belongs to one user and has one progress code. The basket_products table connects baskets to products and stores quantity and the checkout unit price.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #17233c; }
+    .background { fill: #f3f6fb; }
+    .eyebrow, .legend-title { fill: #385482; font-size: 15px; font-weight: 700; letter-spacing: 1.8px; }
+    .title { font-size: 43px; font-weight: 700; }
+    .subtitle { fill: #435471; font-size: 19px; }
+    .card { fill: #fff; stroke: #b7c5db; stroke-width: 1.5; }
+    .header { fill: #243d69; }
+    .header-lookup { fill: #2b5b5c; }
+    .header-history { fill: #3c4881; }
+    .table-name { fill: #fff; font-size: 21px; font-weight: 700; }
+    .field { font-family: Consolas, "Courier New", monospace; font-size: 17px; }
+    .key { fill: #385482; font-size: 14px; font-weight: 700; }
+    .type { fill: #435471; font-family: Consolas, "Courier New", monospace; font-size: 15px; text-anchor: end; }
+    .rule { stroke: #d7e0ed; stroke-width: 1; }
+    .note, .legend, .relationship { fill: #435471; font-size: 15px; }
+    .connector { fill: none; stroke: #5c7195; stroke-width: 2; }
+    .cardinality { fill: #243d69; font-size: 16px; font-weight: 700; }
+    .center { text-anchor: middle; }
+    .history-note { fill: #e7edf9; }
+  </style>
+
+  <rect class="background" width="1440" height="1010" />
+  <text class="eyebrow" x="60" y="58">WEBSHOPPROJECT / DATABASE</text>
+  <text class="title" x="60" y="117">Current database schema</text>
+  <text class="subtitle" x="60" y="154">MySQL 8.4 · Six tables for accounts, products and baskets</text>
+
+  <!-- Read cardinalities at the ends of each connector. -->
+  <path class="connector" d="M 230,346 V 580 M 720,346 V 580 M 1210,516 V 580 M 400,680 H 550 M 890,680 H 1040" />
+  <text class="cardinality" x="247" y="371">1</text>
+  <text class="relationship" x="247" y="469">classifies</text>
+  <text class="cardinality" x="247" y="565">0..*</text>
+  <text class="cardinality" x="737" y="371">1</text>
+  <text class="relationship" x="737" y="469">describes</text>
+  <text class="cardinality" x="737" y="565">0..*</text>
+  <text class="cardinality" x="1227" y="539">1</text>
+  <text class="cardinality" x="1227" y="566">0..*</text>
+  <text class="cardinality" x="413" y="669">1</text>
+  <text class="cardinality" x="502" y="669">0..*</text>
+  <text class="relationship center" x="475" y="706">owns</text>
+  <text class="cardinality" x="903" y="669">1</text>
+  <text class="cardinality" x="992" y="669">0..*</text>
+  <text class="relationship center" x="965" y="706">contains</text>
+
+  <g transform="translate(60 200)" aria-label="account_types table">
+    <rect class="card" width="340" height="146" rx="12" />
+    <path class="header-lookup" d="M 12,0 H 328 Q 340,0 340,12 V 46 H 0 V 12 Q 0,0 12,0 Z" />
+    <text class="table-name" x="17" y="30">account_types</text>
+    <text class="key" x="17" y="79">PK</text>
+    <text class="field" x="68" y="79">code</text>
+    <text class="type" x="323" y="79">VARCHAR(16)</text>
+    <path class="rule" d="M 17,99 H 323" />
+    <text class="note" x="17" y="124">Seed codes: ADMIN, USER</text>
+  </g>
+
+  <g transform="translate(550 200)" aria-label="basket_progress table">
+    <rect class="card" width="340" height="146" rx="12" />
+    <path class="header-lookup" d="M 12,0 H 328 Q 340,0 340,12 V 46 H 0 V 12 Q 0,0 12,0 Z" />
+    <text class="table-name" x="17" y="30">basket_progress</text>
+    <text class="key" x="17" y="79">PK</text>
+    <text class="field" x="68" y="79">code</text>
+    <text class="type" x="323" y="79">VARCHAR(16)</text>
+    <path class="rule" d="M 17,99 H 323" />
+    <text class="note" x="17" y="124">Seed codes: STARTED, PAID, FULFILLED</text>
+  </g>
+
+  <g transform="translate(1040 200)" aria-label="products table">
+    <rect class="card" width="340" height="316" rx="12" />
+    <path class="header" d="M 12,0 H 328 Q 340,0 340,12 V 46 H 0 V 12 Q 0,0 12,0 Z" />
+    <text class="table-name" x="17" y="30">products</text>
+    <text class="key" x="17" y="74">PK</text>
+    <text class="field" x="68" y="74">id</text>
+    <text class="type" x="323" y="74">INT UNSIGNED</text>
+    <text class="field" x="68" y="101">name</text>
+    <text class="type" x="323" y="101">VARCHAR(200)</text>
+    <text class="field" x="68" y="128">description</text>
+    <text class="type" x="323" y="128">TEXT ?</text>
+    <text class="field" x="68" y="155">price</text>
+    <text class="type" x="323" y="155">DECIMAL(10,2)</text>
+    <text class="field" x="68" y="182">stock</text>
+    <text class="type" x="323" y="182">INT UNSIGNED</text>
+    <text class="field" x="68" y="209">created_at</text>
+    <text class="type" x="323" y="209">DATETIME</text>
+    <text class="field" x="68" y="236">updated_at</text>
+    <text class="type" x="323" y="236">DATETIME</text>
+    <text class="field" x="68" y="263">image_url</text>
+    <text class="type" x="323" y="263">VARCHAR(500) ?</text>
+    <path class="rule" d="M 17,279 H 323" />
+    <text class="note" x="17" y="302">Price ≥ 0 · stock defaults to 0</text>
+  </g>
+
+  <g transform="translate(60 580)" aria-label="users table">
+    <rect class="card" width="340" height="228" rx="12" />
+    <path class="header" d="M 12,0 H 328 Q 340,0 340,12 V 46 H 0 V 12 Q 0,0 12,0 Z" />
+    <text class="table-name" x="17" y="30">users</text>
+    <text class="key" x="17" y="74">PK</text>
+    <text class="field" x="68" y="74">id</text>
+    <text class="type" x="323" y="74">INT UNSIGNED</text>
+    <text class="field" x="68" y="101">name</text>
+    <text class="type" x="323" y="101">VARCHAR(200)</text>
+    <text class="key" x="17" y="128">UK</text>
+    <text class="field" x="68" y="128">email</text>
+    <text class="type" x="323" y="128">VARCHAR(254)</text>
+    <text class="field" x="68" y="155">password_hash</text>
+    <text class="type" x="323" y="155">VARCHAR(255)</text>
+    <text class="key" x="17" y="182">FK</text>
+    <text class="field" x="68" y="182">account_type</text>
+    <text class="type" x="323" y="182">VARCHAR(16)</text>
+    <path class="rule" d="M 17,196 H 323" />
+    <text class="note" x="17" y="216">Account type defaults to USER</text>
+  </g>
+
+  <g transform="translate(550 580)" aria-label="baskets table">
+    <rect class="card" width="340" height="228" rx="12" />
+    <path class="header" d="M 12,0 H 328 Q 340,0 340,12 V 46 H 0 V 12 Q 0,0 12,0 Z" />
+    <text class="table-name" x="17" y="30">baskets</text>
+    <text class="key" x="17" y="74">PK</text>
+    <text class="field" x="68" y="74">id</text>
+    <text class="type" x="323" y="74">INT UNSIGNED</text>
+    <text class="key" x="17" y="101">FK</text>
+    <text class="field" x="68" y="101">user_id</text>
+    <text class="type" x="323" y="101">INT UNSIGNED</text>
+    <text class="key" x="17" y="128">FK</text>
+    <text class="field" x="68" y="128">progress</text>
+    <text class="type" x="323" y="128">VARCHAR(16)</text>
+    <text class="field" x="68" y="155">created_at</text>
+    <text class="type" x="323" y="155">DATETIME</text>
+    <text class="field" x="68" y="182">paid_at</text>
+    <text class="type" x="323" y="182">DATETIME ?</text>
+    <path class="rule" d="M 17,196 H 323" />
+    <text class="note" x="17" y="216">Progress defaults to STARTED</text>
+  </g>
+
+  <g transform="translate(1040 580)" aria-label="basket_products table">
+    <rect class="card" width="340" height="228" rx="12" />
+    <path class="header-history" d="M 12,0 H 328 Q 340,0 340,12 V 46 H 0 V 12 Q 0,0 12,0 Z" />
+    <text class="table-name" x="17" y="30">basket_products</text>
+    <text class="key" x="17" y="74">PK/FK</text>
+    <text class="field" x="68" y="74">basket_id</text>
+    <text class="type" x="323" y="74">INT UNSIGNED</text>
+    <text class="key" x="17" y="101">PK/FK</text>
+    <text class="field" x="68" y="101">product_id</text>
+    <text class="type" x="323" y="101">INT UNSIGNED</text>
+    <text class="field" x="68" y="128">quantity</text>
+    <text class="type" x="323" y="128">INT UNSIGNED</text>
+    <text class="field" x="68" y="155">unit_price</text>
+    <text class="type" x="323" y="155">DECIMAL(10,2) ?</text>
+    <path class="rule" d="M 17,170 H 323" />
+    <text class="note" x="17" y="192">One row per basket and product pair</text>
+    <text class="note" x="17" y="216">Quantity &gt; 0 · unit price ≥ 0 when set</text>
+  </g>
+
+  <text class="legend-title" x="60" y="850">LEGEND</text>
+  <text class="legend" x="164" y="850">PK primary key · FK foreign key · UK unique key · ? nullable · 1 exactly one · 0..* zero or more</text>
+
+  <rect class="history-note" x="60" y="878" width="1320" height="102" rx="12" />
+  <text class="legend-title" x="82" y="909">ORDER HISTORY</text>
+  <text class="subtitle" x="82" y="937">List PAID and FULFILLED baskets by paid_at. A line’s unit_price preserves what was charged.</text>
+  <text class="note" x="82" y="961">Checkout must record prices and enforce progress transitions in the application.</text>
+</svg>

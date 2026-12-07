@@ -2,6 +2,8 @@
 
 MySQL 8.4 runs in Docker and is reachable on port 3307 from the host. phpMyAdmin is available at [localhost:8081](http://localhost:8081). The schema and demo data are in `init/01_schema.sql` and `init/02_seed.sql`.
 
+[ER diagram](docs/er-diagram.svg)
+
 ## Data model
 
 - `users` and `account_types` store accounts and distinguish `USER` from `ADMIN`.
