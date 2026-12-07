@@ -43,6 +43,8 @@ Open [localhost:3000](http://localhost:3000). On first run, the script copies mi
 - [Backend](backend/README.md)
 - [Database](database/README.md) and [ER diagram](database/docs/er-diagram.svg)
 
+Review feature branches, then merge locally and push. This project does not use pull requests.
+
 ## Planned features
 
 1. **Storefront UI:** Build a responsive catalogue, product details, basket and checkout so customers can browse and place orders.
