@@ -4,12 +4,12 @@ import { HttpError } from './HttpError';
 /**
  * Base of all communication with the backend: base URL, JSON in / out and one error type
  * for every failure. Components never call fetch directly - they use the services built on this.
- * The token header, timeout and request cancelling will be added here later.
+ * A caller can supply headers for a client scoped to a single tool or session.
  */
 export class HttpClient {
   private readonly baseUrl: string;
 
-  constructor(baseUrl: string) {
+  constructor(baseUrl: string, private readonly headers: Readonly<Record<string, string>> = {}) {
     this.baseUrl = baseUrl;
   }
 
@@ -34,15 +34,14 @@ export class HttpClient {
   }
 
   private async request<T>(method: string, url: string, body?: unknown): Promise<T> {
+    const headers = { ...this.headers, Accept: 'application/json' };
     const hasBody = body !== undefined;
     let response: Response;
 
     try {
       response = await fetch(this.baseUrl + url, {
         method,
-        headers: hasBody
-          ? { Accept: 'application/json', 'Content-Type': 'application/json' }
-          : { Accept: 'application/json' },
+        headers: hasBody ? { ...headers, 'Content-Type': 'application/json' } : headers,
         body: hasBody ? JSON.stringify(body) : undefined,
       });
     } catch {

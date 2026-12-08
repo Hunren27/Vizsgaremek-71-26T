@@ -2,4 +2,5 @@
 export const PATHS = {
   home: '/',
   products: '/products',
+  devCrud: '/dev/crud',
 } as const;

@@ -1,6 +1,6 @@
 # WebShopProject
 
-WebShopProject is an online shop built as an exam project. It is designed to let customers browse the product catalogue, add items to a basket, and place an order. An administration area will let staff review orders, mark them as fulfilled, and manage customer accounts.
+WebShopProject is an online shop built as an exam project. It is designed to let customers browse the product catalogue, add items to a basket, and place an order. An administration area will let staff review orders, mark them as fulfilled, and manage customer accounts. The separate `/dev/crud` page tests the REST API.
 
 ## Stack and architecture
 
