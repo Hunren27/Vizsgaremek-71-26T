@@ -21,4 +21,4 @@ Try baskets 1 (empty), 6 (sold-out product), 9 (quantity above stock), or 3 (his
 
 ## Data and backups
 
-`up` and `rebuild backend` add missing tables and required codes without overwriting existing rows. Demo rows load only on a fresh volume. The startup script's `dump` command exports a backup to `database/dump/webshop_dump.sql`. `reset-db` deletes the volume and recreates the demo database.
+`up` and `rebuild backend` add missing tables and required codes without overwriting existing rows. Demo rows load only on a fresh volume. `check-db` runs the backend's read-only schema check against the running database. The startup script's `dump` command exports a backup to `database/dump/webshop_dump.sql`. `reset-db` deletes the volume and recreates the demo database.

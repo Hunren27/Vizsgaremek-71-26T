@@ -34,6 +34,7 @@ Open [localhost:3000](http://localhost:3000). On first run, the script copies mi
 | `up`, `down`, `restart` | Start, stop or restart the stack while keeping the database volume |
 | `status`, `logs <part>` | Inspect containers or follow logs (`db`, `backend`, `frontend`) |
 | `rebuild <part>` | Rebuild and restart one part |
+| `check-db` | Validate the running database with the backend's settings |
 | `dump` | Export a SQL backup |
 | `reset-db` | Delete the MySQL volume and reload the schema and demo data |
 

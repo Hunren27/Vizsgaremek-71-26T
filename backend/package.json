@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "node --watch --env-file=.env src/server.js",
+    "check:db": "node --env-file=.env src/server.js --check-db",
     "start": "node src/server.js"
   },
   "dependencies": {

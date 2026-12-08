@@ -18,7 +18,7 @@
 #>
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('up', 'down', 'restart', 'status', 'logs', 'rebuild', 'reset-db', 'dump', 'help')]
+    [ValidateSet('up', 'down', 'restart', 'status', 'logs', 'rebuild', 'check-db', 'reset-db', 'dump', 'help')]
     [string]$Command = 'up',
 
     [Parameter(Position = 1)]
@@ -117,7 +117,11 @@ function Stop-WithLogs([string]$Name) {
 
 function Start-Part([string]$Name, [switch]$Recreate) {
     $composeArgs = @('up', '-d', '--wait', '--wait-timeout', "$WaitTimeoutSeconds")
-    if (Test-Buildable $Name) { $composeArgs += '--build' }
+    if ($Name -eq 'backend') {
+        Test-BackendDatabase
+    } elseif (Test-Buildable $Name) {
+        $composeArgs += '--build'
+    }
     if ($Recreate) { $composeArgs += '--force-recreate' }
 
     Write-Step "Starting $Name (waiting until it is healthy)"
@@ -128,6 +132,13 @@ function Update-DatabaseSchema {
     Write-Step 'Applying the database schema'
     if (-not (Invoke-Compose 'db' @('exec', '-T', 'db', 'sh', '/docker-entrypoint-initdb.d/tools/apply-schema.sh'))) {
         Stop-WithError 'Could not apply the database schema. Check the database logs and credentials.'
+    }
+}
+
+function Test-BackendDatabase {
+    Write-Step 'Checking the database with the backend configuration'
+    if (-not (Invoke-Compose 'backend' @('run', '--rm', '--build', '--no-deps', '-T', 'backend', 'node', 'src/server.js', '--check-db'))) {
+        Stop-WithError 'Backend database check failed. See the error above.'
     }
 }
 
@@ -223,6 +234,12 @@ function Invoke-Dump {
     if ($LASTEXITCODE -ne 0) { exit 1 }
 }
 
+function Invoke-CheckDb {
+    if (-not (Test-HasCode 'backend')) { Stop-WithError 'The backend is required to check its database.' }
+    Initialize-Environment
+    Test-BackendDatabase
+}
+
 function Show-Help {
     Write-Host @'
 Usage: .\webshop.ps1 [command] [part]
@@ -234,6 +251,7 @@ Commands:
   status            list the containers and their health
   logs <part>       follow the logs of db, backend or frontend
   rebuild <part>    rebuild the image of one part and restart it (after code changes)
+  check-db          check the running database with the backend configuration
   reset-db [-Yes]   DELETE the database volume and recreate it from database/init/*.sql
   dump              export the database to database/dump/webshop_dump.sql
   help              show this text
@@ -249,6 +267,7 @@ switch ($Command) {
     'status'   { Invoke-Status }
     'logs'     { Invoke-Logs }
     'rebuild'  { Invoke-Rebuild }
+    'check-db' { Invoke-CheckDb }
     'reset-db' { Invoke-ResetDb }
     'dump'     { Invoke-Dump }
     'help'     { Show-Help }
