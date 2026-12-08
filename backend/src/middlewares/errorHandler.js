@@ -29,5 +29,11 @@ function toApiError(err) {
   if (err.code === 'ER_DUP_ENTRY') {
     return new ApiError(409, ERROR_CODES.CONFLICT, 'A record with the same unique value already exists');
   }
+  if (err.code === 'ER_ROW_IS_REFERENCED_2') {
+    return new ApiError(409, ERROR_CODES.CONFLICT, 'Other records still reference this record');
+  }
+  if (err.code === 'ER_NO_REFERENCED_ROW_2') {
+    return new ApiError(409, ERROR_CODES.CONFLICT, 'A referenced record does not exist');
+  }
   return new ApiError(500, ERROR_CODES.INTERNAL_ERROR, 'Unexpected server error');
 }

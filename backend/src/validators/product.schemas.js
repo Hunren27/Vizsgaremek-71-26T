@@ -8,6 +8,10 @@ const productFields = {
   description: z.string().trim().max(2000).nullable(),
   price: z.number().min(0).max(MAX_PRICE),
   stock: z.number().int().min(0).max(MAX_STOCK),
+  imageUrl: z.string().trim().max(500).refine(
+    (value) => /^https?:\/\/\S+$/i.test(value) || /^\/(?![\\/])\S+$/.test(value),
+    { message: 'Use an HTTP(S) URL or a root-relative path' },
+  ).nullable().optional(),
 };
 
 // POST and PUT: every field; a missing description is stored as NULL. Unknown fields are removed.

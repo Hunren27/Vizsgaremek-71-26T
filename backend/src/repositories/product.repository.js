@@ -4,7 +4,7 @@ import { BaseRepository } from './base.repository.js';
 // will be added here later.
 class ProductRepository extends BaseRepository {
   constructor() {
-    super('products', ['name', 'description', 'price', 'stock']);
+    super('products', ['name', 'description', 'price', 'stock', 'image_url']);
   }
 }
 

@@ -35,8 +35,9 @@ export class ProductService {
   // Skeleton: physical delete. The full version switches to a soft delete (is_active = 0),
   // because old orders will reference their products.
   async remove(id) {
-    await this.getById(id);
-    await this.repository.delete(id);
+    if (!(await this.repository.delete(id))) {
+      throw ApiError.notFound('Product');
+    }
   }
 }
 

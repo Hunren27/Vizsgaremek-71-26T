@@ -4,7 +4,19 @@ Express exposes JSON endpoints under `/api/v1` on port 8080. Routes validate inp
 
 ## Product API
 
-`GET` and `POST` use `/products`; `GET`, `PUT`, `PATCH` and `DELETE` use `/products/:id`. Product writes take `name`, `description`, `price` and `stock`. Successful JSON responses use a `data` field; deletes return `204`. Product operations are currently available without login for development.
+`GET` and `POST` use `/products`; `GET`, `PUT`, `PATCH` and `DELETE` use `/products/:id`. Product writes take `name`, `description`, `price` and `stock`, plus optional `imageUrl`. Successful JSON responses use a `data` field; deletes return `204`. Product operations are currently available without login for development.
+
+The development resources below are opt-in. Set a random `DEV_CRUD_TOKEN` of at least 32 characters in `backend/.env`, rebuild the backend and send `Authorization: Bearer <token>`.
+
+| Collection | Item key | Writable fields |
+|---|---|---|
+| `/users` | `/:id` | `name`, `email`, `password`, `accountType` |
+| `/account-types` | `/:code` | `code` |
+| `/baskets` | `/:id` | `userId`, `progress`, `paidAt` (ISO 8601 or `null`) |
+| `/basket-products` | `/:basketId/:productId` | `quantity`, `unitPrice`; both IDs on create |
+| `/basket-progress` | `/:code` | `code` |
+
+List/create use `GET`/`POST` on the collection. Read/update/delete use `GET`/`PUT`/`PATCH`/`DELETE` on an item. Writes return validation, not-found or conflict errors as appropriate. Passwords are hashed with bcrypt and never returned. The API cannot assign `ADMIN` or change the built-in lookup codes. Raw basket edits do not process payments or change stock.
 
 ## Run locally
 
