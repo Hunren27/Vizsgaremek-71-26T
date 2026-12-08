@@ -7,7 +7,7 @@ MySQL 8.4 runs in Docker and is reachable on port 3307 from the host. phpMyAdmin
 ## Data model
 
 - `users` and `account_types` store accounts and distinguish `USER` from `ADMIN`.
-- `products` stores the catalogue and stock.
+- `products` stores the catalogue and stock. `product_images` stores up to one binary image per product and its media type.
 - `baskets` and `basket_progress` track `STARTED`, `PAID` and `FULFILLED` baskets.
 - `basket_products` records each product once per basket, with quantity and the checkout unit price.
 
@@ -15,10 +15,10 @@ MySQL 8.4 runs in Docker and is reachable on port 3307 from the host. phpMyAdmin
 
 ## Demo data
 
-A fresh database has 100 products, 10 users, 16 baskets and 31 basket lines. Local demo accounts include `admin@webshop.local` (`Admin123!`) and `anna.kovacs@example.com` (`Customer123!`).
+A fresh database has 100 products, six example images, 10 users, 16 baskets and 31 basket lines. Local demo accounts include `admin@webshop.local` (`Admin123!`) and `anna.kovacs@example.com` (`Customer123!`).
 
 Try baskets 1 (empty), 6 (sold-out product), 9 (quantity above stock), or 3 (historical price differs from the catalogue).
 
 ## Data and backups
 
-On this version, initialization only runs on a fresh volume. Existing volumes keep their original schema and data. The startup script's `dump` command exports a backup to `database/dump/webshop_dump.sql`. `reset-db` deletes the volume and recreates the demo database.
+`up` and `rebuild backend` add missing tables and required codes without overwriting existing rows. Demo rows load only on a fresh volume. The startup script's `dump` command exports a backup to `database/dump/webshop_dump.sql`. `reset-db` deletes the volume and recreates the demo database.

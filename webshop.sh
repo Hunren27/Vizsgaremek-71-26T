@@ -101,6 +101,12 @@ start_part() {  # start_part <part> [extra "docker compose up" options...]
   compose "$part" "${args[@]}" || fail_with_logs "$part"
 }
 
+update_database_schema() {
+  step "Applying the database schema"
+  compose db exec -T db sh -c 'exec sh /docker-entrypoint-initdb.d/tools/apply-schema.sh' \
+    || fail "Could not apply the database schema. Check the database logs and credentials."
+}
+
 print_urls() {  # print_urls <started parts...>
   local started=" $* "
   echo
@@ -136,6 +142,7 @@ cmd_up() {
       continue
     fi
     start_part "$part"
+    if [[ "$part" == "db" ]]; then update_database_schema; fi
     started+=("$part")
   done
   print_urls "${started[@]}"
@@ -165,6 +172,7 @@ cmd_rebuild() {
   validate_part "${1:-}" rebuild
   has_code "$1" || fail "$(folder_of "$1")/package.json does not exist yet - there is nothing to build."
   prepare
+  if [[ "$1" == "backend" ]]; then update_database_schema; fi
   start_part "$1" --force-recreate
 }
 

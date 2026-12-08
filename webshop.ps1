@@ -124,6 +124,13 @@ function Start-Part([string]$Name, [switch]$Recreate) {
     if (-not (Invoke-Compose $Name $composeArgs)) { Stop-WithLogs $Name }
 }
 
+function Update-DatabaseSchema {
+    Write-Step 'Applying the database schema'
+    if (-not (Invoke-Compose 'db' @('exec', '-T', 'db', 'sh', '/docker-entrypoint-initdb.d/tools/apply-schema.sh'))) {
+        Stop-WithError 'Could not apply the database schema. Check the database logs and credentials.'
+    }
+}
+
 function Show-Urls([string[]]$StartedParts) {
     Write-Host ''
     Write-Host 'WebShopProject is running:' -ForegroundColor Green
@@ -159,6 +166,7 @@ function Invoke-Up {
             continue
         }
         Start-Part $name
+        if ($name -eq 'db') { Update-DatabaseSchema }
         $started += $name
     }
     Show-Urls $started
@@ -189,6 +197,7 @@ function Invoke-Rebuild {
         Stop-WithError "$($Folders[$Part])/package.json does not exist yet - there is nothing to build."
     }
     Initialize-Environment
+    if ($Part -eq 'backend') { Update-DatabaseSchema }
     Start-Part $Part -Recreate
 }
 

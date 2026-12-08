@@ -4,6 +4,7 @@ import { HttpError } from '../../api/http/HttpError';
 import { API_BASE_URL } from '../../config';
 import { actions, bodyExample, resources, sendCrudRequest } from './crudTestApi';
 import type { Action } from './crudTestApi';
+import { ProductImageTest } from './ProductImageTest';
 
 interface Feedback {
   title: string;
@@ -130,6 +131,7 @@ export default function CrudTestPage() {
               )}
             </>
           ) : <p className="text-body-secondary" role="status">{pending ? 'Várakozás a válaszra…' : 'Még nincs válasz.'}</p>}
+          {resource.path === '/products' && <ProductImageTest />}
         </section>
       </div>
     </main>

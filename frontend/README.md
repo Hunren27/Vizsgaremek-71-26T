@@ -10,4 +10,6 @@ Open [`/dev/crud`](http://localhost:3000/dev/crud) directly. It has a separate l
 
 The five protected resources need the backend's `DEV_CRUD_TOKEN`. The page keeps the token in memory only. Writes affect the connected database.
 
+For an existing product, select **Termékek** and use **Termékkép** to upload, preview or remove an image.
+
 The [backend docs](../backend/README.md) list the available endpoints.

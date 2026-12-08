@@ -2,8 +2,8 @@ import type { ApiErrorBody } from '../../models/api';
 import { HttpError } from './HttpError';
 
 /**
- * Base of all communication with the backend: base URL, JSON in / out and one error type
- * for every failure. Components never call fetch directly - they use the services built on this.
+ * Base of all communication with the backend: base URL, body encoding and one error type
+ * for every failure. File uploads pass a Blob; normal requests use JSON.
  * A caller can supply headers for a client scoped to a single tool or session.
  */
 export class HttpClient {
@@ -36,13 +36,14 @@ export class HttpClient {
   private async request<T>(method: string, url: string, body?: unknown): Promise<T> {
     const headers = { ...this.headers, Accept: 'application/json' };
     const hasBody = body !== undefined;
+    const isFile = body instanceof Blob;
     let response: Response;
 
     try {
       response = await fetch(this.baseUrl + url, {
         method,
-        headers: hasBody ? { ...headers, 'Content-Type': 'application/json' } : headers,
-        body: hasBody ? JSON.stringify(body) : undefined,
+        headers: hasBody ? { ...headers, 'Content-Type': isFile ? body.type : 'application/json' } : headers,
+        body: isFile ? body : JSON.stringify(body),
       });
     } catch {
       throw new HttpError(0, 'NETWORK_ERROR', 'Could not reach the server');

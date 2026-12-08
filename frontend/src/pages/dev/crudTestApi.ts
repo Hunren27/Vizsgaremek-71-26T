@@ -18,7 +18,7 @@ export const resources: readonly Resource[] = [
     path: '/products',
     label: 'Termékek',
     keys: ['id'],
-    create: { name: 'CRUD mintatermék', price: 1990, stock: 5, description: null, imageUrl: null },
+    create: { name: 'CRUD mintatermék', price: 1990, stock: 5, description: null },
   },
   {
     path: '/users',

@@ -26,6 +26,12 @@ function toApiError(err) {
   if (err.type === 'entity.parse.failed') {
     return new ApiError(400, ERROR_CODES.VALIDATION_ERROR, 'The request body is not valid JSON');
   }
+  if (err.type === 'entity.too.large') {
+    return new ApiError(413, ERROR_CODES.PAYLOAD_TOO_LARGE, 'The request body exceeds the allowed size');
+  }
+  if (err.type === 'encoding.unsupported') {
+    return new ApiError(415, ERROR_CODES.UNSUPPORTED_MEDIA_TYPE, 'The request encoding is not supported');
+  }
   if (err.code === 'ER_DUP_ENTRY') {
     return new ApiError(409, ERROR_CODES.CONFLICT, 'A record with the same unique value already exists');
   }

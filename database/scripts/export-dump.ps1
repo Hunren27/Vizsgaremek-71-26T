@@ -28,7 +28,7 @@ New-Item -ItemType Directory -Path $DumpDir -Force | Out-Null
 
 # The variables are expanded INSIDE the container, from its own environment (database/.env).
 # MYSQL_PWD avoids the "password on the command line" warning.
-docker exec $Container sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD exec mysqldump -uroot --databases $MYSQL_DATABASE --routines --triggers --single-transaction --default-character-set=utf8mb4 --result-file=/tmp/webshop_dump.sql'
+docker exec $Container sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD exec mysqldump -uroot --databases $MYSQL_DATABASE --routines --triggers --single-transaction --hex-blob --default-character-set=utf8mb4 --result-file=/tmp/webshop_dump.sql'
 if ($LASTEXITCODE -ne 0) { Stop-WithError 'mysqldump failed.' }
 
 docker cp "${Container}:$TempFile" $DumpFile
