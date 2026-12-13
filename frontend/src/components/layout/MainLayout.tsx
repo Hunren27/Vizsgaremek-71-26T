@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router';
+import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { PATHS } from '../../router/paths';
 import { CartDrawer } from '../cart/CartDrawer';
@@ -8,15 +9,14 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 
 export function MainLayout() {
   const { totalItems, openCart } = useCart();
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
 
   return (
     <div className="d-flex flex-column min-vh-100 bg-white">
-      {/* Felső értesítősáv */}
       <div className="bg-dark text-white text-center py-2 small">
         20.000 Ft feletti vásárlás esetén a kiszállítás ingyenes!
       </div>
 
-      {/* Fő fejléc */}
       <header className="border-bottom bg-white sticky-top">
         <nav className="navbar navbar-expand-lg navbar-light py-3">
           <div className="container">
@@ -48,11 +48,13 @@ export function MainLayout() {
                     Üzlet
                   </NavLink>
                 </li>
-                <li className="nav-item">
-                  <NavLink to={PATHS.products} className={navLinkClass}>
-                    Termékkezelő (Admin)
-                  </NavLink>
-                </li>
+                {isAdmin && (
+                  <li className="nav-item">
+                    <NavLink to={PATHS.adminProducts} className={navLinkClass}>
+                      Termékkezelő (Admin)
+                    </NavLink>
+                  </li>
+                )}
               </ul>
 
               <div className="d-flex align-items-center gap-3">
@@ -63,20 +65,34 @@ export function MainLayout() {
                   Keresés
                 </Link>
                 <span className="text-muted">|</span>
-                <button
-                  type="button"
-                  className="btn btn-link text-dark text-decoration-none p-1 small"
-                  disabled
-                  title="Később készül el"
-                >
-                  Bejelentkezés
-                </button>
+
+                {isAuthenticated && user ? (
+                  <div className="d-flex align-items-center gap-2">
+                    <span className="small fw-semibold text-dark">{user.name}</span>
+                    <button
+                      type="button"
+                      className="btn btn-link text-muted text-decoration-none p-1 small"
+                      onClick={logout}
+                    >
+                      Kilépés
+                    </button>
+                  </div>
+                ) : (
+                  <Link
+                    to={PATHS.login}
+                    className="btn btn-link text-dark text-decoration-none p-1 small"
+                  >
+                    Bejelentkezés
+                  </Link>
+                )}
+
                 <button
                   type="button"
                   className="btn btn-outline-dark btn-sm rounded-0 px-3 py-2"
                   onClick={openCart}
                 >
-                  Kosár <span className="badge bg-dark text-white ms-1 rounded-pill">{totalItems}</span>
+                  Kosár{' '}
+                  <span className="badge bg-dark text-white ms-1 rounded-pill">{totalItems}</span>
                 </button>
               </div>
             </div>
@@ -84,17 +100,16 @@ export function MainLayout() {
         </nav>
       </header>
 
-      {/* Oldal tartalma */}
       <main className="flex-grow-1 py-4">
         <Outlet />
       </main>
 
-      {/* Letisztult lábléc */}
       <footer className="border-top bg-light py-4 mt-5">
         <div className="container">
           <div className="row gy-3 align-items-center text-muted small">
             <div className="col-md-6">
-              <span className="fw-semibold text-dark">WebShopProject</span> &copy; 2026 – Szoftverfejlesztő és tesztelő vizsgaremek
+              <span className="fw-semibold text-dark">WebShopProject</span> &copy; 2026 –
+              Szoftverfejlesztő és tesztelő vizsgaremek
             </div>
             <div className="col-md-6 text-md-end d-flex gap-3 justify-content-md-end">
               <span>Általános szerződési feltételek</span>
@@ -105,7 +120,6 @@ export function MainLayout() {
         </div>
       </footer>
 
-      {/* Oldalról becsúszó kosár fiók */}
       <CartDrawer />
     </div>
   );

@@ -1,7 +1,9 @@
 import { Route, Routes } from 'react-router';
+import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { MainLayout } from '../components/layout/MainLayout';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { HomePage } from '../pages/HomePage';
+import { LoginPage } from '../pages/LoginPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { ProductDetailsPage } from '../pages/ProductDetailsPage';
 import { ProductsPage } from '../pages/ProductsPage';
@@ -16,7 +18,15 @@ export function AppRouter() {
         <Route path={PATHS.shop} element={<ShopPage />} />
         <Route path={PATHS.productDetails} element={<ProductDetailsPage />} />
         <Route path={PATHS.checkout} element={<CheckoutPage />} />
-        <Route path={PATHS.products} element={<ProductsPage />} />
+        <Route path={PATHS.login} element={<LoginPage />} />
+        <Route
+          path={PATHS.adminProducts}
+          element={
+            <ProtectedRoute requireAdmin>
+              <ProductsPage />
+            </ProtectedRoute>
+          }
+        />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

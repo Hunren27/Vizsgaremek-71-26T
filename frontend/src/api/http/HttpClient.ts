@@ -1,11 +1,8 @@
 import type { ApiErrorBody } from '../../models/api';
 import { HttpError } from './HttpError';
 
-/**
- * Base of all communication with the backend: base URL, JSON in / out and one error type
- * for every failure. Components never call fetch directly - they use the services built on this.
- * The token header, timeout and request cancelling will be added here later.
- */
+export const AUTH_TOKEN_KEY = 'webshop_auth_token';
+
 export class HttpClient {
   private readonly baseUrl: string;
 
@@ -35,14 +32,26 @@ export class HttpClient {
 
   private async request<T>(method: string, url: string, body?: unknown): Promise<T> {
     const hasBody = body !== undefined;
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+    };
+
+    if (hasBody) {
+      headers['Content-Type'] = 'application/json';
+    }
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     let response: Response;
 
     try {
       response = await fetch(this.baseUrl + url, {
         method,
-        headers: hasBody
-          ? { Accept: 'application/json', 'Content-Type': 'application/json' }
-          : { Accept: 'application/json' },
+        headers,
         body: hasBody ? JSON.stringify(body) : undefined,
       });
     } catch {
@@ -53,7 +62,6 @@ export class HttpClient {
       return undefined as T;
     }
 
-    // An error page from Nginx (e.g. 502) is HTML, not JSON - that must not crash the parsing
     const payload: unknown = await response.json().catch(() => null);
 
     if (!response.ok) {

@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '../config';
+import { AuthService } from './AuthService';
 import { HttpClient } from './http/HttpClient';
 import { ProductService } from './ProductService';
 
@@ -6,3 +7,4 @@ import { ProductService } from './ProductService';
 const http = new HttpClient(API_BASE_URL);
 
 export const productService = new ProductService(http);
+export const authService = new AuthService(http);
