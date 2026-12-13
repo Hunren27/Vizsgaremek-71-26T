@@ -3,6 +3,7 @@ export const PATHS = {
   home: '/',
   shop: '/uzlet',
   productDetails: '/uzlet/:id',
+  checkout: '/penztar',
   products: '/products',
 } as const;
 

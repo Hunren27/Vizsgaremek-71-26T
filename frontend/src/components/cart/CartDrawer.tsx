@@ -147,16 +147,13 @@ export function CartDrawer() {
             </div>
 
             <div className="d-grid gap-2">
-              <button
-                type="button"
-                className="btn btn-dark rounded-0 py-2"
-                onClick={() => {
-                  closeCart();
-                  alert('Következő lépésben elkészítjük a Pénztár oldalt!');
-                }}
+              <Link
+                to={PATHS.checkout}
+                className="btn btn-dark rounded-0 py-2 text-center"
+                onClick={closeCart}
               >
                 Tovább a pénztárhoz
-              </button>
+              </Link>
               <button
                 type="button"
                 className="btn btn-outline-dark btn-sm rounded-0"
