@@ -1,35 +1,108 @@
 import { Link, NavLink, Outlet } from 'react-router';
 import { PATHS } from '../../router/paths';
 
-const navLinkClass = ({ isActive }: { isActive: boolean }) => `nav-link${isActive ? ' active' : ''}`;
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `nav-link px-2 fw-medium ${isActive ? 'text-dark fw-bold border-bottom border-dark border-2' : 'text-secondary'}`;
 
-// Header + page content. The full header (search, categories, cart, user menu) comes later.
 export function MainLayout() {
   return (
-    <>
-      <header className="navbar navbar-dark bg-dark">
-        <nav className="container">
-          <Link to={PATHS.home} className="navbar-brand">
-            WebShopProject
-          </Link>
-          <ul className="navbar-nav flex-row gap-3">
-            <li className="nav-item">
-              <NavLink to={PATHS.home} end className={navLinkClass}>
-                Főoldal
-              </NavLink>
-            </li>
-            <li className="nav-item">
-              <NavLink to={PATHS.products} className={navLinkClass}>
-                Termékek
-              </NavLink>
-            </li>
-          </ul>
+    <div className="d-flex flex-column min-vh-100 bg-white">
+      {/* Felső értesítősáv (Most Teaház minta) */}
+      <div className="bg-dark text-white text-center py-2 small">
+        20.000 Ft feletti vásárlás esetén a kiszállítás ingyenes!
+      </div>
+
+      {/* Fő fejléc */}
+      <header className="border-bottom bg-white sticky-top">
+        <nav className="navbar navbar-expand-lg navbar-light py-3">
+          <div className="container">
+            {/* Logó / Márkanév */}
+            <Link to={PATHS.home} className="navbar-brand fw-bold fs-4 tracking-tight text-dark">
+              WebShopProject
+            </Link>
+
+            {/* Mobil menü gomb */}
+            <button
+              className="navbar-toggler border-0"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#mainNavbar"
+              aria-controls="mainNavbar"
+              aria-expanded="false"
+              aria-label="Menü megnyitása"
+            >
+              <span className="navbar-toggler-icon" />
+            </button>
+
+            {/* Navigációs linkek és jobb oldali ikonok */}
+            <div className="collapse navbar-collapse" id="mainNavbar">
+              <ul className="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
+                <li className="nav-item">
+                  <NavLink to={PATHS.home} end className={navLinkClass}>
+                    Főoldal
+                  </NavLink>
+                </li>
+                <li className="nav-item">
+                  <NavLink to={PATHS.shop} className={navLinkClass}>
+                    Üzlet
+                  </NavLink>
+                </li>
+                <li className="nav-item">
+                  <NavLink to={PATHS.products} className={navLinkClass}>
+                    Termékkezelő (Admin)
+                  </NavLink>
+                </li>
+              </ul>
+
+              {/* Jobb oldali műveletek: Keresés, Bejelentkezés, Kosár */}
+              <div className="d-flex align-items-center gap-3">
+                <Link
+                  to={PATHS.shop}
+                  className="btn btn-link text-dark text-decoration-none p-1 small"
+                >
+                  Keresés
+                </Link>
+                <span className="text-muted">|</span>
+                <button
+                  type="button"
+                  className="btn btn-link text-dark text-decoration-none p-1 small"
+                  disabled
+                  title="Később készül el"
+                >
+                  Bejelentkezés
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline-dark btn-sm rounded-0 px-3 py-2"
+                >
+                  Kosár <span className="badge bg-dark text-white ms-1 rounded-pill">0</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </nav>
       </header>
 
-      <main className="container py-4">
+      {/* Oldal tartalma */}
+      <main className="flex-grow-1 py-4">
         <Outlet />
       </main>
-    </>
+
+      {/* Letisztult lábléc */}
+      <footer className="border-top bg-light py-4 mt-5">
+        <div className="container">
+          <div className="row gy-3 align-items-center text-muted small">
+            <div className="col-md-6">
+              <span className="fw-semibold text-dark">WebShopProject</span> &copy; 2026 – Szoftverfejlesztő és tesztelő vizsgaremek
+            </div>
+            <div className="col-md-6 text-md-end d-flex gap-3 justify-content-md-end">
+              <span>Általános szerződési feltételek</span>
+              <span>Adatkezelési tájékoztató</span>
+              <span>Szállítás és fizetés</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }
