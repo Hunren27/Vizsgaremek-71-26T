@@ -2,12 +2,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { productService } from '../api';
 import { ErrorAlert } from '../components/common/ErrorAlert';
+import { useCart } from '../context/CartContext';
 import type { Product } from '../models/Product';
 import { PATHS } from '../router/paths';
 import { formatPrice } from '../utils/formatPrice';
 
 export function ProductDetailsPage() {
   const { id } = useParams<{ id: string }>();
+  const { addItem } = useCart();
+
   const [product, setProduct] = useState<Product | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<unknown>(null);
@@ -152,11 +155,7 @@ export function ProductDetailsPage() {
               <button
                 type="button"
                 className="btn btn-dark rounded-0 px-4 py-2 flex-grow-1"
-                onClick={() =>
-                  alert(
-                    `${quantity} db ${product.name} a kosárba kerül (következő lépésben kötjük be a kosarat)!`
-                  )
-                }
+                onClick={() => addItem(product, quantity)}
               >
                 Kosárba teszem
               </button>

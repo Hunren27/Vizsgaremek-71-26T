@@ -1,13 +1,17 @@
 import { Link, NavLink, Outlet } from 'react-router';
+import { useCart } from '../../context/CartContext';
 import { PATHS } from '../../router/paths';
+import { CartDrawer } from '../cart/CartDrawer';
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `nav-link px-2 fw-medium ${isActive ? 'text-dark fw-bold border-bottom border-dark border-2' : 'text-secondary'}`;
 
 export function MainLayout() {
+  const { totalItems, openCart } = useCart();
+
   return (
     <div className="d-flex flex-column min-vh-100 bg-white">
-      {/* Felső értesítősáv (Most Teaház minta) */}
+      {/* Felső értesítősáv */}
       <div className="bg-dark text-white text-center py-2 small">
         20.000 Ft feletti vásárlás esetén a kiszállítás ingyenes!
       </div>
@@ -16,12 +20,10 @@ export function MainLayout() {
       <header className="border-bottom bg-white sticky-top">
         <nav className="navbar navbar-expand-lg navbar-light py-3">
           <div className="container">
-            {/* Logó / Márkanév */}
             <Link to={PATHS.home} className="navbar-brand fw-bold fs-4 tracking-tight text-dark">
               WebShopProject
             </Link>
 
-            {/* Mobil menü gomb */}
             <button
               className="navbar-toggler border-0"
               type="button"
@@ -34,7 +36,6 @@ export function MainLayout() {
               <span className="navbar-toggler-icon" />
             </button>
 
-            {/* Navigációs linkek és jobb oldali ikonok */}
             <div className="collapse navbar-collapse" id="mainNavbar">
               <ul className="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
                 <li className="nav-item">
@@ -54,7 +55,6 @@ export function MainLayout() {
                 </li>
               </ul>
 
-              {/* Jobb oldali műveletek: Keresés, Bejelentkezés, Kosár */}
               <div className="d-flex align-items-center gap-3">
                 <Link
                   to={PATHS.shop}
@@ -74,8 +74,9 @@ export function MainLayout() {
                 <button
                   type="button"
                   className="btn btn-outline-dark btn-sm rounded-0 px-3 py-2"
+                  onClick={openCart}
                 >
-                  Kosár <span className="badge bg-dark text-white ms-1 rounded-pill">0</span>
+                  Kosár <span className="badge bg-dark text-white ms-1 rounded-pill">{totalItems}</span>
                 </button>
               </div>
             </div>
@@ -103,6 +104,9 @@ export function MainLayout() {
           </div>
         </div>
       </footer>
+
+      {/* Oldalról becsúszó kosár fiók */}
+      <CartDrawer />
     </div>
   );
 }
