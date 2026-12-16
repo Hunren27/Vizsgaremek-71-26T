@@ -6,6 +6,8 @@ export const PATHS = {
   login: '/bejelentkezes',
   account: '/fiokom',
   adminProducts: '/admin/products',
+  adminOrders: '/admin/orders',
+  adminUsers: '/admin/users',
 } as const;
 
 export function getProductDetailsPath(id: number | string) {

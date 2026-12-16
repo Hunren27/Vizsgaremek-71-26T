@@ -2,6 +2,8 @@ import { Route, Routes } from 'react-router';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { MainLayout } from '../components/layout/MainLayout';
 import { AccountPage } from '../pages/AccountPage';
+import { AdminOrdersPage } from '../pages/AdminOrdersPage';
+import { AdminUsersPage } from '../pages/AdminUsersPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
@@ -33,6 +35,22 @@ export function AppRouter() {
           element={
             <ProtectedRoute requireAdmin>
               <ProductsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={PATHS.adminOrders}
+          element={
+            <ProtectedRoute requireAdmin>
+              <AdminOrdersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={PATHS.adminUsers}
+          element={
+            <ProtectedRoute requireAdmin>
+              <AdminUsersPage />
             </ProtectedRoute>
           }
         />

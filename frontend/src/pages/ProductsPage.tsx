@@ -4,6 +4,8 @@ import { ErrorAlert } from '../components/common/ErrorAlert';
 import { ProductForm } from '../components/product/ProductForm';
 import { ProductTable } from '../components/product/ProductTable';
 import type { Product, ProductInput } from '../models/Product';
+import { Link } from 'react-router';
+import { PATHS } from '../router/paths';
 
 // Skeleton CRUD page: list, create, edit and delete products through the REST API.
 // In the full app this becomes the admin page /admin/products.
@@ -79,10 +81,28 @@ export function ProductsPage() {
   }
 
   return (
-    <>
-      <h1 className="h3 mb-4">Termékek</h1>
+    <div className="container">
+      <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom gap-2">
+        <div>
+          <h1 className="h2 fw-bold mb-1">Admin – Termékek kezelése</h1>
+          <p className="text-muted small mb-0">Kínálat bővítése, szerkesztése és törlése</p>
+        </div>
+
+        <div className="d-flex gap-2">
+          <Link to={PATHS.adminProducts} className="btn btn-dark btn-sm rounded-0">
+            Termékek
+          </Link>
+          <Link to={PATHS.adminOrders} className="btn btn-outline-dark btn-sm rounded-0">
+            Rendelések
+          </Link>
+          <Link to={PATHS.adminUsers} className="btn btn-outline-dark btn-sm rounded-0">
+            Felhasználók
+          </Link>
+        </div>
+      </div>
 
       {saveError !== null && <ErrorAlert error={saveError} />}
+
       <ProductForm
         key={editing ? `edit-${editing.id}` : `new-${formVersion}`}
         product={editing}
@@ -101,6 +121,6 @@ export function ProductsPage() {
       ) : (
         <ProductTable products={products} onEdit={startEditing} onDelete={handleDelete} />
       )}
-    </>
+    </div>
   );
 }
