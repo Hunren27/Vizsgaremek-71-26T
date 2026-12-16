@@ -11,6 +11,7 @@ const envSchema = z.object({
   DB_USER: z.string().min(1),
   DB_PASSWORD: z.string(),
   DB_CONNECTION_LIMIT: z.coerce.number().int().positive().default(10),
+  DEV_CRUD_TOKEN: z.string().regex(/^[A-Za-z0-9._~-]{32,}$/).or(z.literal('')).optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -28,6 +29,7 @@ const env = parsed.data;
 export const config = Object.freeze({
   env: env.NODE_ENV,
   port: env.PORT,
+  devCrudToken: env.DEV_CRUD_TOKEN,
   db: Object.freeze({
     host: env.DB_HOST,
     port: env.DB_PORT,

@@ -94,11 +94,25 @@ start_part() {  # start_part <part> [extra "docker compose up" options...]
   local part=$1
   shift
   local args=(up -d --wait --wait-timeout "$WAIT_TIMEOUT_SECONDS" "$@")
-  if is_buildable "$part"; then
+  if [[ "$part" == "backend" ]]; then
+    check_backend_database
+  elif is_buildable "$part"; then
     args+=(--build)
   fi
   step "Starting $part (waiting until it is healthy)"
   compose "$part" "${args[@]}" || fail_with_logs "$part"
+}
+
+update_database_schema() {
+  step "Applying the database schema"
+  compose db exec -T db sh -c 'exec sh /docker-entrypoint-initdb.d/tools/apply-schema.sh' \
+    || fail "Could not apply the database schema. Check the database logs and credentials."
+}
+
+check_backend_database() {
+  step "Checking the database with the backend configuration"
+  compose backend run --rm --build --no-deps -T backend node src/server.js --check-db \
+    || fail "Backend database check failed. See the error above."
 }
 
 print_urls() {  # print_urls <started parts...>
@@ -136,6 +150,7 @@ cmd_up() {
       continue
     fi
     start_part "$part"
+    if [[ "$part" == "db" ]]; then update_database_schema; fi
     started+=("$part")
   done
   print_urls "${started[@]}"
@@ -165,6 +180,7 @@ cmd_rebuild() {
   validate_part "${1:-}" rebuild
   has_code "$1" || fail "$(folder_of "$1")/package.json does not exist yet - there is nothing to build."
   prepare
+  if [[ "$1" == "backend" ]]; then update_database_schema; fi
   start_part "$1" --force-recreate
 }
 
@@ -190,6 +206,12 @@ cmd_dump() {
   bash database/scripts/export-dump.sh
 }
 
+cmd_check_db() {
+  has_code backend || fail "The backend is required to check its database."
+  prepare
+  check_backend_database
+}
+
 usage() {
   cat <<'EOF'
 Usage: ./webshop.sh [command] [part]
@@ -201,6 +223,7 @@ Commands:
   status            list the containers and their health
   logs <part>       follow the logs of db, backend or frontend
   rebuild <part>    rebuild the image of one part and restart it (after code changes)
+  check-db          check the running database with the backend configuration
   reset-db [--yes]  DELETE the database volume and recreate it from database/init/*.sql
   dump              export the database to database/dump/webshop_dump.sql
   help              show this text
@@ -224,6 +247,7 @@ main() {
     status) cmd_status ;;
     logs) cmd_logs "$@" ;;
     rebuild) cmd_rebuild "$@" ;;
+    check-db) cmd_check_db ;;
     reset-db) cmd_reset_db "$@" ;;
     dump) cmd_dump ;;
     help | -h | --help) usage ;;

@@ -9,19 +9,19 @@
 -- every accented character (a, o, u with accents) would be stored double-encoded.
 SET NAMES utf8mb4;
 
-CREATE TABLE account_types (
+CREATE TABLE IF NOT EXISTS account_types (
     code VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
 
     PRIMARY KEY (code)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_hu_0900_ai_ci;
 
-CREATE TABLE basket_progress (
+CREATE TABLE IF NOT EXISTS basket_progress (
     code VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
 
     PRIMARY KEY (code)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_hu_0900_ai_ci;
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id             INT UNSIGNED  NOT NULL AUTO_INCREMENT,
     name           VARCHAR(200)  NOT NULL,
     email          VARCHAR(254)  NOT NULL,
@@ -34,7 +34,7 @@ CREATE TABLE users (
         REFERENCES account_types (code)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_hu_0900_ai_ci;
 
-CREATE TABLE products (
+CREATE TABLE IF NOT EXISTS products (
     id          INT UNSIGNED  NOT NULL AUTO_INCREMENT,
     name        VARCHAR(200)  NOT NULL,
     description TEXT          NULL,
@@ -42,13 +42,22 @@ CREATE TABLE products (
     stock       INT UNSIGNED  NOT NULL DEFAULT 0,
     created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    image_url   VARCHAR(500)  NULL,
 
     PRIMARY KEY (id),
     CONSTRAINT chk_products_price CHECK (price >= 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_hu_0900_ai_ci;
 
-CREATE TABLE baskets (
+CREATE TABLE IF NOT EXISTS product_images (
+    product_id  INT UNSIGNED NOT NULL,
+    media_type  VARCHAR(16)  NOT NULL,
+    image_data  MEDIUMBLOB   NOT NULL,
+
+    PRIMARY KEY (product_id),
+    CONSTRAINT fk_product_images_product FOREIGN KEY (product_id)
+        REFERENCES products (id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_hu_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS baskets (
     id          INT UNSIGNED  NOT NULL AUTO_INCREMENT,
     user_id     INT UNSIGNED  NOT NULL,
     progress    VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'STARTED',
@@ -63,7 +72,7 @@ CREATE TABLE baskets (
         REFERENCES basket_progress (code)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_hu_0900_ai_ci;
 
-CREATE TABLE basket_products (
+CREATE TABLE IF NOT EXISTS basket_products (
     basket_id   INT UNSIGNED  NOT NULL,
     product_id  INT UNSIGNED  NOT NULL,
     quantity    INT UNSIGNED  NOT NULL,
@@ -77,3 +86,10 @@ CREATE TABLE basket_products (
     CONSTRAINT chk_basket_products_quantity CHECK (quantity > 0),
     CONSTRAINT chk_basket_products_unit_price CHECK (unit_price >= 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_hu_0900_ai_ci;
+
+-- Required lookup codes also have to exist when upgrading a products-only volume.
+INSERT INTO account_types (code) VALUES ('ADMIN'), ('USER') AS incoming
+    ON DUPLICATE KEY UPDATE code = incoming.code;
+
+INSERT INTO basket_progress (code) VALUES ('STARTED'), ('PAID'), ('FULFILLED') AS incoming
+    ON DUPLICATE KEY UPDATE code = incoming.code;

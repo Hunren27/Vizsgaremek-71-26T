@@ -2,8 +2,7 @@ import { pool } from '../config/db.js';
 import { toCamelCase, toSnakeCase } from '../utils/caseMapper.js';
 
 /**
- * Generic CRUD for one table. A subclass passes the table name and the whitelist of
- * columns that may be written.
+ * Generic CRUD for one table. Table names, keys and columns come from server code.
  *
  * Values always travel as ? placeholders (protection against SQL injection).
  * Table and column names cannot be placeholders, so they only ever come from this
@@ -13,19 +12,30 @@ import { toCamelCase, toSnakeCase } from '../utils/caseMapper.js';
  * inside one transaction; otherwise the shared pool is used.
  */
 export class BaseRepository {
-  constructor(table, writableColumns) {
+  constructor(table, writableColumns, { keyColumns = ['id'], readableColumns = ['*'] } = {}) {
     this.table = table;
     this.writableColumns = writableColumns;
+    this.keyColumns = keyColumns;
+    this.selectColumns = readableColumns.join(', ');
+    this.keyCondition = keyColumns.map((column) => `${column} = ?`).join(' AND ');
   }
 
   async findAll(conn = pool) {
-    const [rows] = await conn.query(`SELECT * FROM ${this.table} ORDER BY id DESC`);
+    const order = this.keyColumns.map((column) => `${column} DESC`).join(', ');
+    const [rows] = await conn.query(`SELECT ${this.selectColumns} FROM ${this.table} ORDER BY ${order}`);
     return rows.map(toCamelCase);
   }
 
-  async findById(id, conn = pool) {
-    const [rows] = await conn.query(`SELECT * FROM ${this.table} WHERE id = ?`, [id]);
+  async findByKey(key, conn = pool) {
+    const [rows] = await conn.query(
+      `SELECT ${this.selectColumns} FROM ${this.table} WHERE ${this.keyCondition}`,
+      this.keyValues(key),
+    );
     return rows.length > 0 ? toCamelCase(rows[0]) : null;
+  }
+
+  findById(id, conn = pool) {
+    return this.findByKey({ id }, conn);
   }
 
   /** @returns {Promise<number>} the id of the new row */
@@ -40,16 +50,26 @@ export class BaseRepository {
     return result.insertId;
   }
 
-  async update(id, data, conn = pool) {
+  async update(key, data, conn = pool) {
     const row = this.pickWritable(data);
     const assignments = Object.keys(row)
       .map((column) => `${column} = ?`)
       .join(', ');
-    await conn.query(`UPDATE ${this.table} SET ${assignments} WHERE id = ?`, [...Object.values(row), id]);
+    const [result] = await conn.query(`UPDATE ${this.table} SET ${assignments} WHERE ${this.keyCondition}`, [
+      ...Object.values(row),
+      ...this.keyValues(key),
+    ]);
+    return result.affectedRows;
   }
 
-  async delete(id, conn = pool) {
-    await conn.query(`DELETE FROM ${this.table} WHERE id = ?`, [id]);
+  async delete(key, conn = pool) {
+    const [result] = await conn.query(`DELETE FROM ${this.table} WHERE ${this.keyCondition}`, this.keyValues(key));
+    return result.affectedRows;
+  }
+
+  keyValues(key) {
+    const fields = toSnakeCase(typeof key === 'number' ? { id: key } : key);
+    return this.keyColumns.map((column) => fields[column]);
   }
 
   /** Converts camelCase input to snake_case columns and keeps only the whitelisted ones. */

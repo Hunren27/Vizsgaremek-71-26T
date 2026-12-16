@@ -20,7 +20,7 @@ mkdir -p "$DUMP_DIR"
 # The variables are expanded INSIDE the container, from its own environment (database/.env).
 # MYSQL_PWD avoids the "password on the command line" warning.
 docker exec "$CONTAINER" sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD exec mysqldump -uroot \
-  --databases $MYSQL_DATABASE --routines --triggers --single-transaction \
+  --databases $MYSQL_DATABASE --routines --triggers --single-transaction --hex-blob \
   --default-character-set=utf8mb4' > "$DUMP_FILE"
 
 echo "Dump written to database/dump/webshop_dump.sql"

@@ -1,6 +1,6 @@
 # WebShopProject
 
-WebShopProject is an online shop built as an exam project. It is designed to let customers browse the product catalogue, add items to a basket, and place an order. An administration area will let staff review orders, mark them as fulfilled, and manage customer accounts.
+WebShopProject is an online shop built as an exam project. It is designed to let customers browse the product catalogue, add items to a basket, and place an order. An administration area will let staff review orders, mark them as fulfilled, and manage customer accounts. The separate `/dev/crud` page tests the REST API. Product images are stored in MySQL.
 
 ## Stack and architecture
 
@@ -27,13 +27,14 @@ Start Docker Desktop (or Docker Engine with Compose), then run one of these from
 bash webshop.sh up
 ```
 
-Open [localhost:3000](http://localhost:3000). On first run, the script copies missing `.env` files from the examples. The first startup creates the schema and loads demo data. Later starts reuse the MySQL volume.
+Open [localhost:3000](http://localhost:3000). On first run, the script copies missing `.env` files from the examples. `up` applies additive schema changes to existing volumes. Demo data loads only on a fresh volume.
 
 | Script command | What it does |
 |---|---|
 | `up`, `down`, `restart` | Start, stop or restart the stack while keeping the database volume |
 | `status`, `logs <part>` | Inspect containers or follow logs (`db`, `backend`, `frontend`) |
 | `rebuild <part>` | Rebuild and restart one part |
+| `check-db` | Validate the running database with the backend's settings |
 | `dump` | Export a SQL backup |
 | `reset-db` | Delete the MySQL volume and reload the schema and demo data |
 

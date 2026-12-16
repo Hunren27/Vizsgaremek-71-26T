@@ -8,6 +8,7 @@ export const PATHS = {
   adminProducts: '/admin/products',
   adminOrders: '/admin/orders',
   adminUsers: '/admin/users',
+  devCrud: '/dev/crud',
 } as const;
 
 export function getProductDetailsPath(id: number | string) {

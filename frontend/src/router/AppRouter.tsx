@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { MainLayout } from '../components/layout/MainLayout';
@@ -13,9 +14,19 @@ import { ProductsPage } from '../pages/ProductsPage';
 import { ShopPage } from '../pages/ShopPage';
 import { PATHS } from './paths';
 
+const CrudTestPage = lazy(() => import('../pages/dev/CrudTestPage'));
+
 export function AppRouter() {
   return (
     <Routes>
+      <Route
+        path={PATHS.devCrud}
+        element={(
+          <Suspense fallback={<main className="container py-4">Betöltés…</main>}>
+            <CrudTestPage />
+          </Suspense>
+        )}
+      />
       <Route element={<MainLayout />}>
         <Route path={PATHS.home} element={<HomePage />} />
         <Route path={PATHS.shop} element={<ShopPage />} />

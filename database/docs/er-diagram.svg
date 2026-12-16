@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1010" viewBox="0 0 1440 1010" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1860" height="1010" viewBox="0 0 1860 1010" role="img" aria-labelledby="title description">
   <title id="title">WebShopProject — current database schema</title>
-  <desc id="description">Entity relationship diagram for the six MySQL tables: account_types, users, basket_progress, baskets, products, and basket_products. Every basket belongs to one user and has one progress code. The basket_products table connects baskets to products and stores quantity and the checkout unit price.</desc>
+  <desc id="description">Entity relationship diagram for the seven MySQL tables. Every basket belongs to one user and has one progress code. Basket products connect baskets to products and record quantity and checkout unit price. Each product can have one image stored as binary data.</desc>
   <style>
     text { font-family: "Segoe UI", Arial, sans-serif; fill: #17233c; }
     .background { fill: #f3f6fb; }
@@ -23,20 +23,20 @@
     .history-note { fill: #e7edf9; }
   </style>
 
-  <rect class="background" width="1440" height="1010" />
+  <rect class="background" width="1860" height="1010" />
   <text class="eyebrow" x="60" y="58">WEBSHOPPROJECT / DATABASE</text>
   <text class="title" x="60" y="117">Current database schema</text>
-  <text class="subtitle" x="60" y="154">MySQL 8.4 · Six tables for accounts, products and baskets</text>
+  <text class="subtitle" x="60" y="154">MySQL 8.4 · Accounts, products, images and baskets</text>
 
   <!-- Read cardinalities at the ends of each connector. -->
-  <path class="connector" d="M 230,346 V 580 M 720,346 V 580 M 1210,516 V 580 M 400,680 H 550 M 890,680 H 1040" />
+  <path class="connector" d="M 230,346 V 580 M 720,346 V 580 M 1210,489 V 580 M 400,680 H 550 M 890,680 H 1040 M 1380,283 H 1460" />
   <text class="cardinality" x="247" y="371">1</text>
   <text class="relationship" x="247" y="469">classifies</text>
   <text class="cardinality" x="247" y="565">0..*</text>
   <text class="cardinality" x="737" y="371">1</text>
   <text class="relationship" x="737" y="469">describes</text>
   <text class="cardinality" x="737" y="565">0..*</text>
-  <text class="cardinality" x="1227" y="539">1</text>
+  <text class="cardinality" x="1227" y="512">1</text>
   <text class="cardinality" x="1227" y="566">0..*</text>
   <text class="cardinality" x="413" y="669">1</text>
   <text class="cardinality" x="502" y="669">0..*</text>
@@ -44,6 +44,8 @@
   <text class="cardinality" x="903" y="669">1</text>
   <text class="cardinality" x="992" y="669">0..*</text>
   <text class="relationship center" x="965" y="706">contains</text>
+  <text class="cardinality" x="1388" y="273">1</text>
+  <text class="cardinality" x="1416" y="273">0..1</text>
 
   <g transform="translate(60 200)" aria-label="account_types table">
     <rect class="card" width="340" height="146" rx="12" />
@@ -53,7 +55,7 @@
     <text class="field" x="68" y="79">code</text>
     <text class="type" x="323" y="79">VARCHAR(16)</text>
     <path class="rule" d="M 17,99 H 323" />
-    <text class="note" x="17" y="124">Seed codes: ADMIN, USER</text>
+    <text class="note" x="17" y="124">Required codes: ADMIN, USER</text>
   </g>
 
   <g transform="translate(550 200)" aria-label="basket_progress table">
@@ -64,11 +66,11 @@
     <text class="field" x="68" y="79">code</text>
     <text class="type" x="323" y="79">VARCHAR(16)</text>
     <path class="rule" d="M 17,99 H 323" />
-    <text class="note" x="17" y="124">Seed codes: STARTED, PAID, FULFILLED</text>
+    <text class="note" x="17" y="124">Required codes: STARTED, PAID, FULFILLED</text>
   </g>
 
   <g transform="translate(1040 200)" aria-label="products table">
-    <rect class="card" width="340" height="316" rx="12" />
+    <rect class="card" width="340" height="289" rx="12" />
     <path class="header" d="M 12,0 H 328 Q 340,0 340,12 V 46 H 0 V 12 Q 0,0 12,0 Z" />
     <text class="table-name" x="17" y="30">products</text>
     <text class="key" x="17" y="74">PK</text>
@@ -86,10 +88,23 @@
     <text class="type" x="323" y="209">DATETIME</text>
     <text class="field" x="68" y="236">updated_at</text>
     <text class="type" x="323" y="236">DATETIME</text>
-    <text class="field" x="68" y="263">image_url</text>
-    <text class="type" x="323" y="263">VARCHAR(500) ?</text>
-    <path class="rule" d="M 17,279 H 323" />
-    <text class="note" x="17" y="302">Price ≥ 0 · stock defaults to 0</text>
+    <path class="rule" d="M 17,252 H 323" />
+    <text class="note" x="17" y="275">Price ≥ 0 · stock defaults to 0</text>
+  </g>
+
+  <g transform="translate(1460 200)" aria-label="product_images table">
+    <rect class="card" width="340" height="173" rx="12" />
+    <path class="header" d="M 12,0 H 328 Q 340,0 340,12 V 46 H 0 V 12 Q 0,0 12,0 Z" />
+    <text class="table-name" x="17" y="30">product_images</text>
+    <text class="key" x="17" y="74">PK/FK</text>
+    <text class="field" x="68" y="74">product_id</text>
+    <text class="type" x="323" y="74">INT UNSIGNED</text>
+    <text class="field" x="68" y="101">media_type</text>
+    <text class="type" x="323" y="101">VARCHAR(16)</text>
+    <text class="field" x="68" y="128">image_data</text>
+    <text class="type" x="323" y="128">MEDIUMBLOB</text>
+    <path class="rule" d="M 17,142 H 323" />
+    <text class="note" x="17" y="161">Image is deleted with the product</text>
   </g>
 
   <g transform="translate(60 580)" aria-label="users table">
@@ -154,9 +169,9 @@
   </g>
 
   <text class="legend-title" x="60" y="850">LEGEND</text>
-  <text class="legend" x="164" y="850">PK primary key · FK foreign key · UK unique key · ? nullable · 1 exactly one · 0..* zero or more</text>
+  <text class="legend" x="164" y="850">PK primary key · FK foreign key · UK unique key · ? nullable · 1 exactly one · 0..1 optional · 0..* zero or more</text>
 
-  <rect class="history-note" x="60" y="878" width="1320" height="102" rx="12" />
+  <rect class="history-note" x="60" y="878" width="1740" height="102" rx="12" />
   <text class="legend-title" x="82" y="909">ORDER HISTORY</text>
   <text class="subtitle" x="82" y="937">List PAID and FULFILLED baskets by paid_at. A line’s unit_price preserves what was charged.</text>
   <text class="note" x="82" y="961">Checkout must record prices and enforce progress transitions in the application.</text>
