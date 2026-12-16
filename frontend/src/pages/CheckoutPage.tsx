@@ -4,6 +4,8 @@ import { OrderSummary } from '../components/cart/OrderSummary';
 import { useCart } from '../context/CartContext';
 import { PATHS } from '../router/paths';
 import { formatPrice } from '../utils/formatPrice';
+import { useAuth } from '../context/AuthContext';
+import { saveStoredOrder } from '../utils/orderStorage';
 
 const FREE_SHIPPING_THRESHOLD = 20000;
 const SHIPPING_FEE = 1490;
@@ -21,6 +23,7 @@ interface OrderFormData {
 
 export function CheckoutPage() {
   const { items, totalPrice, clearCart } = useCart();
+  const { user } = useAuth();
 
   const [formData, setFormData] = useState<OrderFormData>({
     fullName: '',
@@ -57,17 +60,40 @@ export function CheckoutPage() {
     return Object.keys(nextErrors).length === 0;
   }
 
+  // Rendelés véglegesítése és mentése
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!validate()) return;
+
+    const orderNumber = `WSP-${Math.floor(100000 + Math.random() * 900000)}`;
+
+    // Rendelés mentése a vásárlói fiókhoz és az admin felülethez
+    saveStoredOrder({
+      id: orderNumber,
+      userId: user?.id ?? null,
+      customerName: formData.fullName.trim(),
+      customerEmail: formData.email.trim(),
+      shippingAddress: `${formData.postalCode.trim()} ${formData.city.trim()}, ${formData.address.trim()}`,
+      items: items.map(({ product, quantity }) => ({
+        productId: product.id,
+        productName: product.name,
+        unitPrice: product.price,
+        quantity,
+      })),
+      totalAmount: grandTotal,
+      status: 'PAID',
+      createdAt: new Date().toISOString(),
+    });
+
     setOrderCompleted({
-      orderNumber: `WSP-${Math.floor(100000 + Math.random() * 900000)}`,
+      orderNumber,
       customerName: formData.fullName.trim(),
       finalTotal: grandTotal,
     });
     clearCart();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
 
   if (orderCompleted) {
     return (

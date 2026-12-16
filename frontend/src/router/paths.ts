@@ -4,6 +4,7 @@ export const PATHS = {
   productDetails: '/uzlet/:id',
   checkout: '/penztar',
   login: '/bejelentkezes',
+  account: '/fiokom',
   adminProducts: '/admin/products',
 } as const;
 

@@ -66,9 +66,15 @@ export function MainLayout() {
                 </Link>
                 <span className="text-muted">|</span>
 
-                {isAuthenticated && user ? (
+                               {isAuthenticated && user ? (
                   <div className="d-flex align-items-center gap-2">
-                    <span className="small fw-semibold text-dark">{user.name}</span>
+                    <Link
+                      to={PATHS.account}
+                      className="small fw-semibold text-dark text-decoration-none"
+                      title="Saját fiók és rendelések"
+                    >
+                      {user.name}
+                    </Link>
                     <button
                       type="button"
                       className="btn btn-link text-muted text-decoration-none p-1 small"
@@ -78,6 +84,7 @@ export function MainLayout() {
                     </button>
                   </div>
                 ) : (
+
                   <Link
                     to={PATHS.login}
                     className="btn btn-link text-dark text-decoration-none p-1 small"

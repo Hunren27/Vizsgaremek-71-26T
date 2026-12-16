@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { MainLayout } from '../components/layout/MainLayout';
+import { AccountPage } from '../pages/AccountPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
@@ -19,6 +20,14 @@ export function AppRouter() {
         <Route path={PATHS.productDetails} element={<ProductDetailsPage />} />
         <Route path={PATHS.checkout} element={<CheckoutPage />} />
         <Route path={PATHS.login} element={<LoginPage />} />
+        <Route
+          path={PATHS.account}
+          element={
+            <ProtectedRoute>
+              <AccountPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path={PATHS.adminProducts}
           element={
