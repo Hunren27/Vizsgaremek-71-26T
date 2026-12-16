@@ -36,7 +36,7 @@ export function LoginPage() {
 
   function handleDemoLogin(role: 'CUSTOMER' | 'ADMIN') {
     loginAsDemo(role);
-    navigate(role === 'ADMIN' ? PATHS.products : PATHS.shop);
+    navigate(role === 'ADMIN' ? PATHS.adminProducts : PATHS.shop);
   }
 
   return (
