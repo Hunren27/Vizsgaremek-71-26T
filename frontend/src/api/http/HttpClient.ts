@@ -1,8 +1,6 @@
 import type { ApiErrorBody } from '../../models/api';
 import { HttpError } from './HttpError';
 
-export const AUTH_TOKEN_KEY = 'webshop_auth_token';
-
 /**
  * Base of all communication with the backend: base URL, body encoding and one error type
  * for every failure. File uploads pass a Blob; normal requests use JSON.
@@ -36,12 +34,8 @@ export class HttpClient {
   }
 
   private async request<T>(method: string, url: string, body?: unknown): Promise<T> {
-    const headers: Record<string, string> = { ...this.headers, Accept: 'application/json' };
+    const headers = { ...this.headers, Accept: 'application/json' };
     const hasBody = body !== undefined;
-    const token = localStorage.getItem(AUTH_TOKEN_KEY);
-    if (token && !headers.Authorization) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
     const isFile = body instanceof Blob;
     let response: Response;
 
@@ -63,6 +57,9 @@ export class HttpClient {
 
     if (!response.ok) {
       const error = (payload as ApiErrorBody | null)?.error;
+      if (response.status === 401 && error?.code === 'UNAUTHORIZED' && !this.headers.Authorization) {
+        window.dispatchEvent(new Event('session-expired'));
+      }
       throw new HttpError(
         response.status,
         error?.code ?? 'HTTP_ERROR',

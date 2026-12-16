@@ -148,7 +148,8 @@ function Show-Urls([string[]]$StartedParts) {
     if ($StartedParts -contains 'frontend') {
         $port = Get-EnvValue 'frontend' 'FRONTEND_HOST_PORT' '3000'
         Write-Host "  Webshop             http://localhost:$port"
-        Write-Host "  Admin panel         http://localhost:$port/admin"
+        Write-Host "  Sign in / register  http://localhost:$port/bejelentkezes"
+        Write-Host "  Admin panel         http://localhost:$port/admin/products"
     }
     if ($StartedParts -contains 'backend') {
         $port = Get-EnvValue 'backend' 'BACKEND_HOST_PORT' '8080'

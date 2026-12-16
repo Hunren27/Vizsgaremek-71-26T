@@ -9,7 +9,9 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ children, requireAdmin = false }: ProtectedRouteProps) {
-  const { isAuthenticated, isAdmin } = useAuth();
+  const { isAuthenticated, isAdmin, isLoading } = useAuth();
+
+  if (isLoading) return <p role="status">Betöltés…</p>;
 
   if (!isAuthenticated) {
     return <Navigate to={PATHS.login} replace />;

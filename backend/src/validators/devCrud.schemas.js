@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { password } from './common.schemas.js';
 
 const MAX_UNSIGNED_INT = 4_294_967_295;
 const positiveInt = z.number().int().positive().max(MAX_UNSIGNED_INT);
@@ -12,10 +13,6 @@ const paidAt = z.iso.datetime({ offset: true }).transform((value) => new Date(va
   (date) => date.getUTCFullYear() >= 1000 && date.getUTCFullYear() <= 9999,
   'Use a timestamp within the MySQL DATETIME range',
 ).nullable().optional();
-const password = z.string().min(8).refine(
-  (value) => Buffer.byteLength(value, 'utf8') <= 72,
-  'Password must be at most 72 UTF-8 bytes',
-);
 
 function patchOf(schema) {
   return schema.partial().refine((value) => Object.keys(value).length > 0, 'At least one field is required');

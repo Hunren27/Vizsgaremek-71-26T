@@ -46,10 +46,16 @@ Open [localhost:3000](http://localhost:3000). On first run, the script copies mi
 
 Review feature branches, then merge locally and push. This project does not use pull requests.
 
-## Planned features
+## Current state
 
-1. **Storefront UI:** Build a responsive catalogue, product details, basket and checkout so customers can browse and place orders.
-2. **Customer login:** Let customers sign in with email and password and see their own order history.
-3. **Admin login:** Provide an admin sign-in and restrict admin pages and API operations to the `ADMIN` role.
+The catalogue, customer registration, login, logout and admin product editor use MySQL. Open [Sign in](http://localhost:3000/bejelentkezes) to register. See [admin setup](database/README.md#demo-data) for new and existing databases. Orders and the admin user list are still browser-local prototypes.
+
+Verified with the frontend production build, backend schema check and [authentication integration test](backend/README.md#run-locally) on MySQL 8.4.
+
+## Next steps
+
+1. **Storefront UI:** Connect checkout to MySQL and validate stock and prices on the server.
+2. **Customer login:** Load order history for the signed-in customer from the API.
+3. **Admin login:** Apply the existing admin role check to the upcoming order and user APIs.
 4. **Order status:** List paid orders in the admin area and let admins mark completed orders as `FULFILLED`.
 5. **User management:** Let admins create and delete customer accounts. Ask for confirmation before deleting and show a clear message if existing orders prevent deletion.

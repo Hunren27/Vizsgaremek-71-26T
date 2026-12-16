@@ -7,6 +7,7 @@ MySQL 8.4 runs in Docker and is reachable on port 3307 from the host. phpMyAdmin
 ## Data model
 
 - `users` and `account_types` store accounts and distinguish `USER` from `ADMIN`.
+- `auth_sessions` stores the SHA-256 digest of each session token, its owner and UTC expiry. Deleting a user removes their sessions.
 - `products` stores the catalogue and stock. `product_images` stores up to one binary image per product and its media type.
 - `baskets` and `basket_progress` track `STARTED`, `PAID` and `FULFILLED` baskets.
 - `basket_products` records each product once per basket, with quantity and the checkout unit price.
@@ -18,6 +19,12 @@ MySQL 8.4 runs in Docker and is reachable on port 3307 from the host. phpMyAdmin
 A fresh database has 100 products, six example images, 10 users, 16 baskets and 31 basket lines. Local demo accounts include `admin@webshop.local` (`Admin123!`) and `anna.kovacs@example.com` (`Customer123!`).
 
 Try baskets 1 (empty), 6 (sold-out product), 9 (quantity above stock), or 3 (historical price differs from the catalogue).
+
+On an existing volume without an admin, register your own account, then use phpMyAdmin in the shop database to promote that specific account. Replace the example email and sign in again:
+
+```sql
+UPDATE users SET account_type = 'ADMIN' WHERE email = 'your-account@example.com';
+```
 
 ## Data and backups
 

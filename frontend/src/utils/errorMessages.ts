@@ -2,6 +2,10 @@ import { HttpError } from '../api/http/HttpError';
 
 // Backend error codes -> texts shown to the user (the UI is Hungarian)
 const MESSAGES: Record<string, string> = {
+  INVALID_CREDENTIALS: 'Hibás e-mail cím vagy jelszó.',
+  UNAUTHORIZED: 'Jelentkezz be újra!',
+  FORBIDDEN: 'Ehhez a művelethez nincs jogosultságod.',
+  RATE_LIMITED: 'Túl sok próbálkozás. Próbáld újra később!',
   NETWORK_ERROR: 'Nem sikerült kapcsolódni a szerverhez. Próbáld újra!',
   VALIDATION_ERROR: 'Hibás adatok – ellenőrizd a mezőket.',
   NOT_FOUND: 'A keresett elem nem található.',

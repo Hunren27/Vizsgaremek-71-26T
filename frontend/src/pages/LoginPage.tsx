@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { PATHS } from '../router/paths';
 
 export function LoginPage() {
-  const { login, register, loginAsDemo } = useAuth();
+  const { login, register } = useAuth();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
@@ -21,22 +21,15 @@ export function LoginPage() {
     setError(null);
 
     try {
-      if (mode === 'login') {
-        await login({ email, password });
-      } else {
-        await register({ name, email, password });
-      }
-      navigate(PATHS.shop);
+      const user = mode === 'login'
+        ? await login({ email, password })
+        : await register({ name, email, password });
+      navigate(user.role === 'ADMIN' ? PATHS.adminProducts : PATHS.shop, { replace: true });
     } catch (err) {
       setError(err);
     } finally {
       setIsSubmitting(false);
     }
-  }
-
-  function handleDemoLogin(role: 'CUSTOMER' | 'ADMIN') {
-    loginAsDemo(role);
-    navigate(role === 'ADMIN' ? PATHS.adminProducts : PATHS.shop);
   }
 
   return (
@@ -80,6 +73,8 @@ export function LoginPage() {
               </label>
               <input
                 id="auth-name"
+                autoComplete="name"
+                maxLength={200}
                 type="text"
                 required
                 className="form-control rounded-0"
@@ -95,6 +90,8 @@ export function LoginPage() {
             </label>
             <input
               id="auth-email"
+              autoComplete="username"
+              maxLength={254}
               type="email"
               required
               className="form-control rounded-0"
@@ -111,11 +108,15 @@ export function LoginPage() {
               id="auth-password"
               type="password"
               required
-              minLength={6}
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              minLength={8}
               className="form-control rounded-0"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
+            {mode === 'register' && (
+              <small className="form-text">Legalább 8 karakter, legfeljebb 72 bájt.</small>
+            )}
           </div>
 
           <button
@@ -131,28 +132,6 @@ export function LoginPage() {
           </button>
         </form>
 
-        {/* Fejlesztői gyors belépés (amíg a backend auth végpont készül) */}
-        <div className="mt-4 pt-3 border-top">
-          <p className="text-muted small text-center mb-2">
-            Fejlesztői teszt belépés (backend nélkül is működik):
-          </p>
-          <div className="d-flex gap-2">
-            <button
-              type="button"
-              className="btn btn-outline-dark btn-sm rounded-0 flex-grow-1"
-              onClick={() => handleDemoLogin('CUSTOMER')}
-            >
-              Vásárlóként
-            </button>
-            <button
-              type="button"
-              className="btn btn-outline-secondary btn-sm rounded-0 flex-grow-1"
-              onClick={() => handleDemoLogin('ADMIN')}
-            >
-              Adminként
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

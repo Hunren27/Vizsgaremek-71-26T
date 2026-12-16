@@ -6,6 +6,7 @@ const QUERY_TIMEOUT_MS = 5_000;
 const requiredColumns = {
   account_types: { code: 'varchar(16)' },
   basket_progress: { code: 'varchar(16)' },
+  auth_sessions: { token_hash: 'binary(32)', user_id: 'int unsigned', expires_at: 'datetime' },
   users: {
     id: 'int unsigned',
     name: 'varchar(200)',

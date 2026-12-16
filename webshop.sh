@@ -123,7 +123,8 @@ print_urls() {  # print_urls <started parts...>
     local fe_port
     fe_port="$(env_value frontend FRONTEND_HOST_PORT 3000)"
     echo "  Webshop             http://localhost:$fe_port"
-    echo "  Admin panel         http://localhost:$fe_port/admin"
+    echo "  Sign in / register  http://localhost:$fe_port/bejelentkezes"
+    echo "  Admin panel         http://localhost:$fe_port/admin/products"
   fi
   if [[ "$started" == *" backend "* ]]; then
     local be_port

@@ -1,9 +1,11 @@
 import { Router } from 'express';
+import { authRouter } from './auth.routes.js';
 import { devCrudRouter } from './devCrud.routes.js';
 import { productRouter } from './product.routes.js';
 
 // Every business endpoint lives under /api/v1 - new routers are added here
 export const apiRouter = Router();
 
+apiRouter.use('/auth', authRouter);
 apiRouter.use('/products', productRouter);
 apiRouter.use(devCrudRouter);

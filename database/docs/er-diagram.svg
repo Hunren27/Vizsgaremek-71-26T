@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1860" height="1010" viewBox="0 0 1860 1010" role="img" aria-labelledby="title description">
   <title id="title">WebShopProject — current database schema</title>
-  <desc id="description">Entity relationship diagram for the seven MySQL tables. Every basket belongs to one user and has one progress code. Basket products connect baskets to products and record quantity and checkout unit price. Each product can have one image stored as binary data.</desc>
+  <desc id="description">Eight MySQL tables. Each session and basket belongs to one user. Baskets have a progress code. Basket products connect baskets to products and record quantity and checkout unit price. Each product can have one binary image.</desc>
   <style>
     text { font-family: "Segoe UI", Arial, sans-serif; fill: #17233c; }
     .background { fill: #f3f6fb; }
@@ -47,6 +47,22 @@
   <text class="cardinality" x="1388" y="273">1</text>
   <text class="cardinality" x="1416" y="273">0..1</text>
 
+  <path class="connector" d="M 370,580 V 529" />
+  <text class="cardinality" x="380" y="574">1</text>
+  <text class="cardinality" x="380" y="547">0..*</text>
+  <g transform="translate(340 365)" aria-label="auth_sessions table">
+    <rect class="card" width="340" height="164" rx="12" />
+    <path class="header" d="M 12,0 H 328 Q 340,0 340,12 V 46 H 0 V 12 Q 0,0 12,0 Z" />
+    <text class="table-name" x="17" y="30">auth_sessions</text>
+    <text class="key" x="17" y="74">PK</text>
+    <text class="field" x="68" y="74">token_hash</text>
+    <text class="type" x="323" y="74">BINARY(32)</text>
+    <text class="key" x="17" y="101">FK</text>
+    <text class="field" x="68" y="101">user_id</text>
+    <text class="type" x="323" y="101">INT UNSIGNED</text>
+    <text class="field" x="68" y="128">expires_at</text>
+    <text class="type" x="323" y="128">DATETIME</text>
+  </g>
   <g transform="translate(60 200)" aria-label="account_types table">
     <rect class="card" width="340" height="146" rx="12" />
     <path class="header-lookup" d="M 12,0 H 328 Q 340,0 340,12 V 46 H 0 V 12 Q 0,0 12,0 Z" />

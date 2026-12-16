@@ -34,6 +34,17 @@ CREATE TABLE IF NOT EXISTS users (
         REFERENCES account_types (code)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_hu_0900_ai_ci;
 
+CREATE TABLE IF NOT EXISTS auth_sessions (
+    token_hash BINARY(32) NOT NULL,
+    user_id    INT UNSIGNED NOT NULL,
+    expires_at DATETIME NOT NULL,
+
+    PRIMARY KEY (token_hash),
+    KEY idx_sessions_expiry (expires_at),
+    CONSTRAINT fk_sessions_user FOREIGN KEY (user_id)
+        REFERENCES users (id) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
 CREATE TABLE IF NOT EXISTS products (
     id          INT UNSIGNED  NOT NULL AUTO_INCREMENT,
     name        VARCHAR(200)  NOT NULL,

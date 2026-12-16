@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -8,6 +9,7 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `nav-link px-2 fw-medium ${isActive ? 'text-dark fw-bold border-bottom border-dark border-2' : 'text-secondary'}`;
 
 export function MainLayout() {
+  const [menuOpen, setMenuOpen] = useState(false);
   const { totalItems, openCart } = useCart();
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
 
@@ -27,16 +29,16 @@ export function MainLayout() {
             <button
               className="navbar-toggler border-0"
               type="button"
-              data-bs-toggle="collapse"
-              data-bs-target="#mainNavbar"
+              onClick={() => setMenuOpen(!menuOpen)}
               aria-controls="mainNavbar"
-              aria-expanded="false"
+              aria-expanded={menuOpen}
               aria-label="Menü megnyitása"
             >
               <span className="navbar-toggler-icon" />
             </button>
 
-            <div className="collapse navbar-collapse" id="mainNavbar">
+            <div className={`collapse navbar-collapse${menuOpen ? ' show' : ''}`} id="mainNavbar"
+              onClick={() => setMenuOpen(false)}>
               <ul className="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
                 <li className="nav-item">
                   <NavLink to={PATHS.home} end className={navLinkClass}>
