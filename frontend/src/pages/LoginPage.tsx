@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { ErrorAlert } from '../components/common/ErrorAlert';
 import { useAuth } from '../context/AuthContext';
 import { PATHS } from '../router/paths';
@@ -7,6 +7,7 @@ import { PATHS } from '../router/paths';
 export function LoginPage() {
   const { login, register } = useAuth();
   const navigate = useNavigate();
+  const checkout = useLocation().state?.checkout;
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
@@ -24,7 +25,7 @@ export function LoginPage() {
       const user = mode === 'login'
         ? await login({ email, password })
         : await register({ name, email, password });
-      navigate(user.role === 'ADMIN' ? PATHS.adminProducts : PATHS.shop, { replace: true });
+      navigate(checkout ? PATHS.checkout : user.role === 'ADMIN' ? PATHS.adminProducts : PATHS.shop, { replace: true });
     } catch (err) {
       setError(err);
     } finally {
@@ -63,6 +64,7 @@ export function LoginPage() {
           </button>
         </div>
 
+        {checkout && <p>A rendeléshez jelentkezz be vagy regisztrálj. A kosarad megmarad.</p>}
         {error !== null && <ErrorAlert error={error} />}
 
         <form onSubmit={handleSubmit}>

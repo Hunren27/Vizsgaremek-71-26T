@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1860" height="1010" viewBox="0 0 1860 1010" role="img" aria-labelledby="title description">
   <title id="title">WebShopProject — current database schema</title>
-  <desc id="description">Eight MySQL tables. Each session and basket belongs to one user. Baskets have a progress code. Basket products connect baskets to products and record quantity and checkout unit price. Each product can have one binary image.</desc>
+  <desc id="description">Nine MySQL tables. Each session and basket belongs to one user. Baskets have a progress code and optional checkout details. Basket products record quantity and checkout unit price. Each product can have one binary image.</desc>
   <style>
     text { font-family: "Segoe UI", Arial, sans-serif; fill: #17233c; }
     .background { fill: #f3f6fb; }
@@ -184,11 +184,44 @@
     <text class="note" x="17" y="216">Quantity &gt; 0 · unit price ≥ 0 when set</text>
   </g>
 
+  <path class="connector" d="M 857,808 V 819 H 1420 V 620 H 1460" />
+  <text class="cardinality" x="876" y="815">1</text>
+  <text class="cardinality" x="1416" y="609">0..1</text>
+  <g transform="translate(1460 410)" aria-label="checkout_details table">
+    <rect class="card" width="340" height="398" rx="12" />
+    <path class="header-history" d="M 12,0 H 328 Q 340,0 340,12 V 46 H 0 V 12 Q 0,0 12,0 Z" />
+    <text class="table-name" x="17" y="30">checkout_details</text>
+    <text class="key" x="17" y="74">PK/FK</text>
+    <text class="field" x="68" y="74">basket_id</text>
+    <text class="type" x="323" y="74">INT UNSIGNED</text>
+    <text class="field" x="17" y="101">full_name</text>
+    <text class="type" x="323" y="101">VARCHAR(200)</text>
+    <text class="field" x="17" y="128">email</text>
+    <text class="type" x="323" y="128">VARCHAR(254)</text>
+    <text class="field" x="17" y="155">phone</text>
+    <text class="type" x="323" y="155">VARCHAR(32)</text>
+    <text class="field" x="17" y="182">postal_code</text>
+    <text class="type" x="323" y="182">CHAR(4)</text>
+    <text class="field" x="17" y="209">city</text>
+    <text class="type" x="323" y="209">VARCHAR(100)</text>
+    <text class="field" x="17" y="236">address</text>
+    <text class="type" x="323" y="236">VARCHAR(255)</text>
+    <text class="field" x="17" y="263">note</text>
+    <text class="type" x="323" y="263">VARCHAR(1000)</text>
+    <text class="field" x="17" y="290">payment_method</text>
+    <text class="type" x="323" y="290">VARCHAR(8)</text>
+    <text class="field" x="17" y="317">shipping_cost</text>
+    <text class="type" x="323" y="317">DECIMAL(10,2)</text>
+    <text class="field" x="17" y="344">total_amount</text>
+    <text class="type" x="323" y="344">DECIMAL(18,2)</text>
+    <text class="field" x="17" y="371">placed_at</text>
+    <text class="type" x="323" y="371">DATETIME</text>
+  </g>
   <text class="legend-title" x="60" y="850">LEGEND</text>
   <text class="legend" x="164" y="850">PK primary key · FK foreign key · UK unique key · ? nullable · 1 exactly one · 0..1 optional · 0..* zero or more</text>
 
   <rect class="history-note" x="60" y="878" width="1740" height="102" rx="12" />
   <text class="legend-title" x="82" y="909">ORDER HISTORY</text>
-  <text class="subtitle" x="82" y="937">List PAID and FULFILLED baskets by paid_at. A line’s unit_price preserves what was charged.</text>
-  <text class="note" x="82" y="961">Checkout must record prices and enforce progress transitions in the application.</text>
+  <text class="subtitle" x="82" y="937">Order history includes PLACED, PAID and FULFILLED baskets. A line's unit_price preserves what was charged.</text>
+  <text class="note" x="82" y="961">Checkout records the delivery address, payment method, shipping cost and total when the order is placed.</text>
 </svg>

@@ -9,7 +9,7 @@ import { formatPrice } from '../utils/formatPrice';
 
 export function ProductDetailsPage() {
   const { id } = useParams<{ id: string }>();
-  const { addItem } = useCart();
+  const { addItem, busy } = useCart();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -137,7 +137,7 @@ export function ProductDetailsPage() {
                   max={product.stock}
                   onChange={(e) => {
                     const val = Number(e.target.value);
-                    if (!Number.isNaN(val)) {
+                    if (Number.isInteger(val)) {
                       setQuantity(Math.min(product.stock, Math.max(1, val)));
                     }
                   }}
@@ -156,6 +156,7 @@ export function ProductDetailsPage() {
                 type="button"
                 className="btn btn-dark rounded-0 px-4 py-2 flex-grow-1"
                 onClick={() => addItem(product, quantity)}
+                disabled={busy}
               >
                 Kosárba teszem
               </button>

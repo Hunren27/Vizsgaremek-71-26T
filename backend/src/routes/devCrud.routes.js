@@ -41,7 +41,7 @@ function lookupRouter(table, label, reservedCodes) {
 export const devCrudRouter = Router();
 devCrudRouter.use('/account-types', requireDevCrudToken, lookupRouter('account_types', 'Account type', ['ADMIN', 'USER']));
 devCrudRouter.use('/basket-progress', requireDevCrudToken,
-  lookupRouter('basket_progress', 'Basket progress', ['STARTED', 'PAID', 'FULFILLED']));
+  lookupRouter('basket_progress', 'Basket progress', ['STARTED', 'PLACED', 'PAID', 'FULFILLED']));
 
 devCrudRouter.use('/users', requireDevCrudToken, createCrudRouter({
   repository: new BaseRepository('users', ['name', 'email', 'password_hash', 'account_type'], {

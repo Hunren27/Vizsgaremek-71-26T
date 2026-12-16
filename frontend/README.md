@@ -18,10 +18,10 @@ The [backend docs](../backend/README.md) list the available endpoints.
 ### 1. Customer Flow (Browse -> Cart -> Checkout -> Account)
 1. **Home (`/`)**: View featured products and navigate to the shop (`/uzlet`).
 2. **Shop (`/uzlet`)**: Filter products (by name, max price, stock) and sort results; click a product card.
-3. **Product Details (`/uzlet/:id`)**: Select quantity and add item to the cart (`CartContext` + `localStorage`).
+3. **Product Details (`/uzlet/:id`)**: Add a quantity. Guests use browser storage. Signing in merges available quantities into the saved account cart, then clears the guest copy.
 4. **Cart Drawer**: Slide-out panel to adjust quantities, remove items, check free shipping threshold (20,000 HUF), and proceed to checkout.
-5. **Checkout (`/penztar`)**: Submit shipping and payment details to simulate an order in browser storage.
-6. **Account (`/fiokom`)**: Signed-in customers can view their profile and locally stored order history.
+5. **Checkout (`/penztar`)**: Guests return here after authentication. Submit shipping details and payment choice to `POST /api/v1/orders`. A changed price, basket or insufficient stock requires review. Only a confirmed order clears the cart.
+6. **Account (`/fiokom`)**: View the profile and signed-in customer's order history from `GET /api/v1/orders`.
 
 ### 2. Authentication Flow
 1. **Login / Register (`/bejelentkezes`)**: Switch between login and registration tabs; submit credentials (`POST /api/v1/auth/login` or `/register`).

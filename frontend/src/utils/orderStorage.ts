@@ -14,13 +14,7 @@ export function getStoredOrders(): Order[] {
   }
 }
 
-// Új rendelés mentése a lista elejére
-export function saveStoredOrder(order: Order): void {
-  const existing = getStoredOrders();
-  localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify([order, ...existing]));
-}
-
-// Rendelés állapotának módosítása (később az admin felülethez is jól jön)
+// Legacy admin prototype only. Storefront orders are persisted through the API.
 export function updateStoredOrderStatus(orderId: string, status: OrderStatus): void {
   const updated = getStoredOrders().map((order) =>
     order.id === orderId ? { ...order, status } : order

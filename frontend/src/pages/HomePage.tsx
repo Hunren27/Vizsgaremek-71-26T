@@ -25,8 +25,8 @@ export function HomePage() {
           <p className="text-uppercase small text-muted mb-2">Üdvözlünk a WebShopProjectben</p>
           <h1 className="display-5 fw-bold mb-3">Minőségi termékek, letisztult élmény</h1>
           <p className="lead text-secondary mx-auto mb-4" style={{ maxWidth: '600px' }}>
-            Fedezd fel válogatott kínálatunkat, rendelj egyszerűen néhány kattintással, 20.000 Ft
-            felett pedig ingyenesen házhoz szállítjuk csomagodat.
+            Fedezd fel válogatott kínálatunkat, rendelj egyszerűen néhány kattintással.
+            20 000 Ft-tól ingyenesen házhoz szállítjuk csomagodat.
           </p>
           <Link to={PATHS.shop} className="btn btn-dark rounded-0 px-5 py-3 fw-semibold">
             Irány az üzlet
@@ -72,7 +72,7 @@ export function HomePage() {
         <div className="row g-4 border-top pt-4 text-center">
           <div className="col-md-4">
             <h3 className="h6 fw-bold text-uppercase">Ingyenes szállítás</h3>
-            <p className="text-muted small mb-0">20.000 Ft feletti rendelés esetén díjmentes.</p>
+            <p className="text-muted small mb-0">20 000 Ft-tól díjmentes.</p>
           </div>
           <div className="col-md-4">
             <h3 className="h6 fw-bold text-uppercase">Gyors feldolgozás</h3>

@@ -9,10 +9,11 @@ MySQL 8.4 runs in Docker and is reachable on port 3307 from the host. phpMyAdmin
 - `users` and `account_types` store accounts and distinguish `USER` from `ADMIN`.
 - `auth_sessions` stores the SHA-256 digest of each session token, its owner and UTC expiry. Deleting a user removes their sessions.
 - `products` stores the catalogue and stock. `product_images` stores up to one binary image per product and its media type.
-- `baskets` and `basket_progress` track `STARTED`, `PAID` and `FULFILLED` baskets.
+- `baskets` and `basket_progress` track `STARTED`, `PLACED`, `PAID` and `FULFILLED` baskets.
+- `checkout_details` stores one delivery and payment snapshot per submitted basket. Keeping it separate lets existing volumes and historical fixtures upgrade without inventing addresses.
 - `basket_products` records each product once per basket, with quantity and the checkout unit price.
 
-`PAID` and `FULFILLED` baskets can be listed by `paid_at` for order history. The saved unit price preserves the original price.
+The active basket is the newest `STARTED` basket after the last checkout. Checkout records `PAID` with a payment time for simulated cards, or `PLACED` with no payment time for cash on delivery. History uses `placed_at` and saved unit prices. Older fixtures without checkout details use the payment time and line totals.
 
 ## Demo data
 

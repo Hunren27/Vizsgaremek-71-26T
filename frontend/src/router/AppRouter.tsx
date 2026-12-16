@@ -31,7 +31,7 @@ export function AppRouter() {
         <Route path={PATHS.home} element={<HomePage />} />
         <Route path={PATHS.shop} element={<ShopPage />} />
         <Route path={PATHS.productDetails} element={<ProductDetailsPage />} />
-        <Route path={PATHS.checkout} element={<CheckoutPage />} />
+        <Route path={PATHS.checkout} element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
         <Route path={PATHS.login} element={<LoginPage />} />
         <Route
           path={PATHS.account}

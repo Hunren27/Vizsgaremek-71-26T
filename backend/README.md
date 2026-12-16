@@ -15,6 +15,15 @@ Emails are trimmed and lowercased. Passwords require at least eight characters a
 
 The browser sends an eight-hour HttpOnly, SameSite=Strict cookie through the same-origin proxy (Secure over HTTPS). MySQL stores only a digest of the random token so logout can revoke it immediately. Each authorized request reads the current database role. `USER` maps to `CUSTOMER`; only `ADMIN` grants administrative access. See [account setup](../database/README.md#demo-data).
 
+## Shopping cart and checkout
+
+These endpoints use the signed-in session for ownership. Cart versions cover the owner, basket, lines, prices and shipping charge so stale requests cannot silently replace or buy a changed cart.
+
+- `GET /cart` returns the current `version`, `items`, `subtotal`, `shipping` and `total`.
+- `PUT /cart` replaces the cart using `{ "version": "...", "items": [{ "productId": 2, "quantity": 1 }] }`. An empty array clears it. Use the returned version for the next request.
+- `POST /orders` takes `version`, `fullName`, `email`, `phone`, `postalCode`, `city`, `address`, `paymentMethod` (`card` or `cod`) and optional `note`. In one transaction the server locks the customer and products, validates stock and prices, records the delivery details and unit prices, and deducts stock. Shipping is 1,490 HUF below 20,000 HUF and free from that amount. Success returns a receipt and empty cart. A 409 means refresh the cart and review it before retrying.
+- `GET /orders` reads only the current customer's orders, newest first. The checkout contact email does not grant account access.
+
 ## Product API
 
 `GET` and `POST` use `/products`; `GET`, `PUT`, `PATCH` and `DELETE` use `/products/:id`. Product writes take `name`, `description`, `price` and `stock`. Successful JSON responses use a `data` field; deletes return `204`. Product and image reads are public. Writes require an admin session (401 for guests, 403 for customers).
@@ -41,4 +50,4 @@ The backend verifies its MySQL connection, required tables and columns, and buil
 
 With MySQL running, copy `.env.example` to `.env`. Use `DB_HOST=localhost` and `DB_PORT=3307` if connecting to the Docker database from the host, then run `npm ci` and `npm run dev`. The backend and database connection settings must agree.
 
-For `npm test`, initialize a separate MySQL database named `webshop_test` with both SQL files from `database/init` in order. Copy `.env.test.example` to `.env.test` and set credentials with access to that database. The HTTP integration test checks registration, sign-in, expiry, logout and product permissions.
+For `npm test`, initialize a separate MySQL database named `webshop_test` with both SQL files from `database/init` in order. Copy `.env.test.example` to `.env.test` and set credentials with access to that database. HTTP integration tests cover authentication, product permissions, cart ownership, stock and price changes, concurrent submissions, shipping, both payment options and order history.

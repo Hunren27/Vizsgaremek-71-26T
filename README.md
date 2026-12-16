@@ -48,14 +48,16 @@ Review feature branches, then merge locally and push. This project does not use 
 
 ## Current state
 
-The catalogue, customer registration, login, logout and admin product editor use MySQL. Open [Sign in](http://localhost:3000/bejelentkezes) to register. See [admin setup](database/README.md#demo-data) for new and existing databases. Orders and the admin user list are still browser-local prototypes.
+The catalogue, accounts, signed-in carts, checkout, customer order history and admin product editor use MySQL. [Sign in](http://localhost:3000/bejelentkezes) or register to merge a guest cart and place an order. See [admin setup](database/README.md#demo-data) for new and existing databases.
 
-Verified with the frontend production build, backend schema check and [authentication integration test](backend/README.md#run-locally) on MySQL 8.4.
+Card payments are simulated. Cash on delivery leaves the order unpaid. Admin order and user screens still show browser-local demo data.
+
+Verified with the frontend production build, backend schema check and [HTTP integration tests](backend/README.md#run-locally) on MySQL 8.4. The guest cart, registration, checkout and receipt in account history were also verified in Chromium.
 
 ## Next steps
 
-1. **Storefront UI:** Connect checkout to MySQL and validate stock and prices on the server.
-2. **Customer login:** Load order history for the signed-in customer from the API.
+1. **Storefront UI:** Display product images from the existing image API.
+2. **Cash on delivery:** Let admins record payment on collection.
 3. **Admin login:** Apply the existing admin role check to the upcoming order and user APIs.
 4. **Order status:** List paid orders in the admin area and let admins mark completed orders as `FULFILLED`.
 5. **User management:** Let admins create and delete customer accounts. Ask for confirmation before deleting and show a clear message if existing orders prevent deletion.

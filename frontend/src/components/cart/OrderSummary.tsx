@@ -1,4 +1,4 @@
-import type { CartItem } from '../../context/CartContext';
+import type { CartItem } from '../../api/CartService';
 import { formatPrice } from '../../utils/formatPrice';
 
 interface OrderSummaryProps {

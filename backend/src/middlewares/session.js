@@ -17,9 +17,15 @@ export function sameOrigin(req, res, next) {
   next();
 }
 
-export async function requireAdmin(req, res, next) {
+export async function requireUser(req, res, next) {
   const user = await currentUser(sessionToken(req));
   if (!user) throw new ApiError(401, ERROR_CODES.UNAUTHORIZED, 'Sign in required');
-  if (user.role !== 'ADMIN') throw new ApiError(403, ERROR_CODES.FORBIDDEN, 'Admin access required');
+  req.user = user;
+  res.set('Cache-Control', 'no-store');
+  next();
+}
+
+export function requireAdmin(req, res, next) {
+  if (req.user.role !== 'ADMIN') throw new ApiError(403, ERROR_CODES.FORBIDDEN, 'Admin access required');
   next();
 }

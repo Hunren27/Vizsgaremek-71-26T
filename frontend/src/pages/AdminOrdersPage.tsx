@@ -6,6 +6,7 @@ import { formatPrice } from '../utils/formatPrice';
 import { getStoredOrders, updateStoredOrderStatus } from '../utils/orderStorage';
 
 const STATUS_BADGES: Record<OrderStatus, { label: string; className: string }> = {
+  PLACED: { label: 'Utánvét – fizetésre vár', className: 'bg-secondary text-white' },
   PAID: { label: 'Fizetve / Feldolgozásra vár', className: 'bg-warning text-dark' },
   FULFILLED: { label: 'Teljesítve (FULFILLED)', className: 'bg-success text-white' },
   CANCELLED: { label: 'Törölve', className: 'bg-secondary text-white' },

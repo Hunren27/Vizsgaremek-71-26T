@@ -1,13 +1,15 @@
-import { useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../context/AuthContext';
-import type { OrderStatus } from '../models/Order';
+import type { Order, OrderStatus } from '../models/Order';
 import { PATHS } from '../router/paths';
 import { formatPrice } from '../utils/formatPrice';
-import { getStoredOrders } from '../utils/orderStorage';
+import { cartService } from '../api';
+import { ErrorAlert } from '../components/common/ErrorAlert';
 
 // Rendelési állapotok magyar címkéi és színei
 const STATUS_LABELS: Record<OrderStatus, { text: string; badgeClass: string }> = {
+  PLACED: { text: 'Utánvét – fizetésre vár', badgeClass: 'bg-secondary text-white' },
   PAID: { text: 'Fizetve / Feldolgozás alatt', badgeClass: 'bg-warning text-dark' },
   FULFILLED: { text: 'Teljesítve / Kiszállítva', badgeClass: 'bg-success text-white' },
   CANCELLED: { text: 'Törölve', badgeClass: 'bg-secondary text-white' },
@@ -17,12 +19,17 @@ export function AccountPage() {
   const { user, logout } = useAuth();
 
   // A bejelentkezett felhasználóhoz tartozó rendelések szűrése
-  const myOrders = useMemo(() => {
-    if (!user) return [];
-    return getStoredOrders().filter(
-      (order) => order.userId === user.id || order.customerEmail === user.email
-    );
-  }, [user]);
+  const [myOrders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<unknown>(null);
+  useEffect(() => {
+    let active = true;
+    cartService.orders()
+      .then((orders) => { if (active) setOrders(orders); })
+      .catch((err) => { if (active) setError(err); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [user?.id]);
 
   if (!user) {
     return null;
@@ -71,7 +78,7 @@ export function AccountPage() {
         <div className="col-lg-8">
           <h2 className="h5 fw-bold mb-3">Rendeléseim ({myOrders.length})</h2>
 
-          {myOrders.length === 0 ? (
+          {loading ? <p role="status">Betöltés…</p> : error ? <ErrorAlert error={error} /> : myOrders.length === 0 ? (
             <div className="bg-light border p-4 text-center">
               <p className="text-muted mb-3">Még nincs rögzített rendelésed ezen a fiókon.</p>
               <Link to={PATHS.shop} className="btn btn-dark btn-sm rounded-0 px-4">

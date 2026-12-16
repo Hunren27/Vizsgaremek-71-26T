@@ -1,4 +1,4 @@
-export type OrderStatus = 'PAID' | 'FULFILLED' | 'CANCELLED';
+export type OrderStatus = 'PLACED' | 'PAID' | 'FULFILLED' | 'CANCELLED';
 
 export interface OrderItem {
   productId: number;

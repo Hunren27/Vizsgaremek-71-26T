@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authRouter } from './auth.routes.js';
+import { cartRouter, orderRouter } from './cart.routes.js';
 import { devCrudRouter } from './devCrud.routes.js';
 import { productRouter } from './product.routes.js';
 
@@ -7,5 +8,7 @@ import { productRouter } from './product.routes.js';
 export const apiRouter = Router();
 
 apiRouter.use('/auth', authRouter);
+apiRouter.use('/cart', cartRouter);
+apiRouter.use('/orders', orderRouter);
 apiRouter.use('/products', productRouter);
 apiRouter.use(devCrudRouter);

@@ -16,7 +16,7 @@ export function MainLayout() {
   return (
     <div className="d-flex flex-column min-vh-100 bg-white">
       <div className="bg-dark text-white text-center py-2 small">
-        20.000 Ft feletti vásárlás esetén a kiszállítás ingyenes!
+        20 000 Ft-tól a kiszállítás ingyenes!
       </div>
 
       <header className="border-bottom bg-white sticky-top">

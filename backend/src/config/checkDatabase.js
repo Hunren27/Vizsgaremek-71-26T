@@ -35,6 +35,12 @@ const requiredColumns = {
     created_at: 'datetime',
     paid_at: 'datetime',
   },
+  checkout_details: {
+    basket_id: 'int unsigned', full_name: 'varchar(200)', email: 'varchar(254)',
+    phone: 'varchar(32)', postal_code: 'char(4)', city: 'varchar(100)', address: 'varchar(255)',
+    note: 'varchar(1000)', payment_method: 'varchar(8)', shipping_cost: 'decimal(10,2)',
+    total_amount: 'decimal(18,2)', placed_at: 'datetime',
+  },
   basket_products: {
     basket_id: 'int unsigned',
     product_id: 'int unsigned',
@@ -46,7 +52,7 @@ const requiredColumns = {
 const nullableColumns = new Set(['products.description', 'baskets.paid_at', 'basket_products.unit_price']);
 const requiredCodes = {
   account_types: ['ADMIN', 'USER'],
-  basket_progress: ['STARTED', 'PAID', 'FULFILLED'],
+  basket_progress: ['STARTED', 'PLACED', 'PAID', 'FULFILLED'],
 };
 
 async function findColumnIssues() {

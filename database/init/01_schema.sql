@@ -83,6 +83,25 @@ CREATE TABLE IF NOT EXISTS baskets (
         REFERENCES basket_progress (code)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_hu_0900_ai_ci;
 
+CREATE TABLE IF NOT EXISTS checkout_details (
+    basket_id      INT UNSIGNED NOT NULL,
+    full_name      VARCHAR(200) NOT NULL,
+    email          VARCHAR(254) NOT NULL,
+    phone          VARCHAR(32) NOT NULL,
+    postal_code    CHAR(4) NOT NULL,
+    city           VARCHAR(100) NOT NULL,
+    address        VARCHAR(255) NOT NULL,
+    note           VARCHAR(1000) NOT NULL,
+    payment_method VARCHAR(8) NOT NULL,
+    shipping_cost  DECIMAL(10,2) NOT NULL,
+    total_amount   DECIMAL(18,2) NOT NULL,
+    placed_at      DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+
+    PRIMARY KEY (basket_id),
+    CONSTRAINT fk_checkout_basket FOREIGN KEY (basket_id) REFERENCES baskets (id),
+    CONSTRAINT chk_payment_method CHECK (payment_method IN ('card', 'cod'))
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_hu_0900_ai_ci;
+
 CREATE TABLE IF NOT EXISTS basket_products (
     basket_id   INT UNSIGNED  NOT NULL,
     product_id  INT UNSIGNED  NOT NULL,
@@ -102,5 +121,5 @@ CREATE TABLE IF NOT EXISTS basket_products (
 INSERT INTO account_types (code) VALUES ('ADMIN'), ('USER') AS incoming
     ON DUPLICATE KEY UPDATE code = incoming.code;
 
-INSERT INTO basket_progress (code) VALUES ('STARTED'), ('PAID'), ('FULFILLED') AS incoming
+INSERT INTO basket_progress (code) VALUES ('STARTED'), ('PLACED'), ('PAID'), ('FULFILLED') AS incoming
     ON DUPLICATE KEY UPDATE code = incoming.code;

@@ -5,29 +5,17 @@ import { useCart } from '../context/CartContext';
 import { PATHS } from '../router/paths';
 import { formatPrice } from '../utils/formatPrice';
 import { useAuth } from '../context/AuthContext';
-import { saveStoredOrder } from '../utils/orderStorage';
-
-const FREE_SHIPPING_THRESHOLD = 20000;
-const SHIPPING_FEE = 1490;
-
-interface OrderFormData {
-  fullName: string;
-  email: string;
-  phone: string;
-  postalCode: string;
-  city: string;
-  address: string;
-  paymentMethod: 'card' | 'cod';
-  note: string;
-}
+import type { OrderFormData, Receipt } from '../api/CartService';
+import { ErrorAlert } from '../components/common/ErrorAlert';
 
 export function CheckoutPage() {
-  const { items, totalPrice, clearCart } = useCart();
+  const { items, totalPrice, shippingCost, grandTotal, checkout, busy, error, openCart } = useCart();
+  const insufficient = items.some(({ product, quantity }) => quantity > product.stock);
   const { user } = useAuth();
 
   const [formData, setFormData] = useState<OrderFormData>({
-    fullName: '',
-    email: '',
+    fullName: user?.name ?? '',
+    email: user?.email ?? '',
     phone: '',
     postalCode: '',
     city: '',
@@ -37,20 +25,14 @@ export function CheckoutPage() {
   });
 
   const [errors, setErrors] = useState<Partial<Record<keyof OrderFormData, string>>>({});
-  const [orderCompleted, setOrderCompleted] = useState<{
-    orderNumber: string;
-    customerName: string;
-    finalTotal: number;
-  } | null>(null);
-
-  const shippingCost = totalPrice >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
-  const grandTotal = totalPrice + shippingCost;
+  const [orderCompleted, setOrderCompleted] = useState<Receipt | null>(null);
 
   function validate(): boolean {
     const nextErrors: Partial<Record<keyof OrderFormData, string>> = {};
     if (formData.fullName.trim().length < 3) nextErrors.fullName = 'Add meg a teljes nevedet.';
     if (!formData.email.includes('@')) nextErrors.email = 'Érvényes e-mail címet adj meg.';
-    if (formData.phone.trim().length < 7) nextErrors.phone = 'Add meg a telefonszámodat.';
+    if (!/^\+?[\d ()-]+$/.test(formData.phone.trim()) || formData.phone.replace(/\D/g, '').length < 7)
+      nextErrors.phone = 'Add meg a telefonszámodat.';
     if (!/^\d{4}$/.test(formData.postalCode.trim())) {
       nextErrors.postalCode = '4 számjegyű irányítószám kell.';
     }
@@ -61,36 +43,12 @@ export function CheckoutPage() {
   }
 
   // Rendelés véglegesítése és mentése
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!validate()) return;
-
-    const orderNumber = `WSP-${Math.floor(100000 + Math.random() * 900000)}`;
-
-    // Rendelés mentése a vásárlói fiókhoz és az admin felülethez
-    saveStoredOrder({
-      id: orderNumber,
-      userId: user?.id ?? null,
-      customerName: formData.fullName.trim(),
-      customerEmail: formData.email.trim(),
-      shippingAddress: `${formData.postalCode.trim()} ${formData.city.trim()}, ${formData.address.trim()}`,
-      items: items.map(({ product, quantity }) => ({
-        productId: product.id,
-        productName: product.name,
-        unitPrice: product.price,
-        quantity,
-      })),
-      totalAmount: grandTotal,
-      status: 'PAID',
-      createdAt: new Date().toISOString(),
-    });
-
-    setOrderCompleted({
-      orderNumber,
-      customerName: formData.fullName.trim(),
-      finalTotal: grandTotal,
-    });
-    clearCart();
+    if (busy || insufficient || !validate()) return;
+    const receipt = await checkout(formData);
+    if (!receipt) return;
+    setOrderCompleted(receipt);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -106,7 +64,9 @@ export function CheckoutPage() {
           <h1 className="h3 fw-bold mb-2">
             Köszönjük a rendelésedet, {orderCompleted.customerName}!
           </h1>
-          <p className="text-muted mb-4">A rendelésedet sikeresen rögzítettük.</p>
+          <p className="text-muted mb-4">A rendelésedet sikeresen rögzítettük.{' '}
+            {orderCompleted.status === 'PLACED' ? 'Fizetés átvételkor.' : 'Sikeres szimulált fizetés.'}
+          </p>
           <div className="bg-white border p-3 mb-4 text-start small">
             <div className="d-flex justify-content-between mb-2">
               <span className="text-muted">Rendelésszám:</span>
@@ -117,6 +77,7 @@ export function CheckoutPage() {
               <span className="fw-bold">{formatPrice(orderCompleted.finalTotal)}</span>
             </div>
           </div>
+          <Link to={PATHS.account} className="btn btn-outline-dark rounded-0 me-2">Rendeléseim</Link>
           <Link to={PATHS.shop} className="btn btn-dark rounded-0 px-4 py-2">
             Vissza az üzletbe
           </Link>
@@ -126,8 +87,10 @@ export function CheckoutPage() {
   }
 
   if (items.length === 0) {
+    if (busy) return <p role="status">Kosár betöltése…</p>;
     return (
       <div className="container py-5 text-center">
+        {error !== null && <ErrorAlert error={error} />}
         <h1 className="h3 fw-bold mb-3">A kosarad jelenleg üres</h1>
         <p className="text-muted mb-4">Először helyezz legalább egy terméket a kosaradba.</p>
         <Link to={PATHS.shop} className="btn btn-dark rounded-0 px-4 py-2">
@@ -155,6 +118,7 @@ export function CheckoutPage() {
                 </label>
                 <input
                   id="checkout-name"
+                  maxLength={200}
                   type="text"
                   className={`form-control rounded-0 ${errors.fullName ? 'is-invalid' : ''}`}
                   value={formData.fullName}
@@ -169,6 +133,7 @@ export function CheckoutPage() {
                 </label>
                 <input
                   id="checkout-email"
+                  maxLength={254}
                   type="email"
                   className={`form-control rounded-0 ${errors.email ? 'is-invalid' : ''}`}
                   value={formData.email}
@@ -183,6 +148,7 @@ export function CheckoutPage() {
                 </label>
                 <input
                   id="checkout-phone"
+                  maxLength={32}
                   type="tel"
                   className={`form-control rounded-0 ${errors.phone ? 'is-invalid' : ''}`}
                   value={formData.phone}
@@ -212,6 +178,7 @@ export function CheckoutPage() {
                 </label>
                 <input
                   id="checkout-city"
+                  maxLength={100}
                   type="text"
                   className={`form-control rounded-0 ${errors.city ? 'is-invalid' : ''}`}
                   value={formData.city}
@@ -226,6 +193,7 @@ export function CheckoutPage() {
                 </label>
                 <input
                   id="checkout-address"
+                  maxLength={255}
                   type="text"
                   className={`form-control rounded-0 ${errors.address ? 'is-invalid' : ''}`}
                   value={formData.address}
@@ -240,6 +208,7 @@ export function CheckoutPage() {
                 </label>
                 <textarea
                   id="checkout-note"
+                  maxLength={1000}
                   rows={2}
                   className="form-control rounded-0"
                   value={formData.note}
@@ -278,7 +247,13 @@ export function CheckoutPage() {
               </div>
             </div>
 
-            <button type="submit" className="btn btn-dark rounded-0 w-100 py-3 fw-semibold">
+            {error !== null && <ErrorAlert error={error} />}
+            {insufficient && (
+              <p role="alert">Nincs elegendő készlet.{' '}
+                <button type="button" className="btn btn-link" onClick={openCart}>Kosár módosítása</button>
+              </p>
+            )}
+            <button type="submit" disabled={busy || insufficient} className="btn btn-dark rounded-0 w-100 py-3 fw-semibold">
               Rendelés leadása ({formatPrice(grandTotal)})
             </button>
           </form>

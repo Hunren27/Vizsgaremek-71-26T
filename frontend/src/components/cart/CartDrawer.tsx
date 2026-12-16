@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
+import { ErrorAlert } from '../common/ErrorAlert';
 import { useCart } from '../../context/CartContext';
 import { getProductDetailsPath, PATHS } from '../../router/paths';
 import { formatPrice } from '../../utils/formatPrice';
@@ -6,26 +8,30 @@ import { formatPrice } from '../../utils/formatPrice';
 const FREE_SHIPPING_THRESHOLD = 20000;
 
 export function CartDrawer() {
-  const { items, isOpen, totalItems, totalPrice, closeCart, updateQuantity, removeItem } =
+  const { items, isOpen, totalItems, totalPrice, closeCart, updateQuantity, removeItem, busy, error } =
     useCart();
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const panel = dialog.current;
+    if (isOpen) panel?.showModal();
+    return () => panel?.close();
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - totalPrice);
 
   return (
-    <>
-      {/* Sötétített háttér (Backdrop) */}
-      <div
-        className="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50"
-        style={{ zIndex: 1045 }}
-        onClick={closeCart}
-      />
-
-      {/* Jobb oldalról becsúszó kosár panel */}
-      <aside
-        className="position-fixed top-0 end-0 h-100 bg-white shadow-lg d-flex flex-column"
-        style={{ width: '100%', maxWidth: '420px', zIndex: 1050 }}
+      <dialog
+        ref={dialog}
+        onCancel={closeCart}
+        onClick={(event) => {
+          if (event.target === event.currentTarget && event.clientX < event.currentTarget.getBoundingClientRect().left) {
+            closeCart();
+          }
+        }}
+        className="ms-auto me-0 my-0 p-0 border-0 h-100 bg-white shadow-lg d-flex flex-column"
+        style={{ width: '100%', maxWidth: '420px', maxHeight: '100%' }}
         aria-label="Kosár tartalma"
       >
         {/* Fejléc */}
@@ -52,6 +58,8 @@ export function CartDrawer() {
           )}
         </div>
 
+        {error !== null && <ErrorAlert error={error} />}
+        {busy && <p role="status" className="m-2 text-center">Kosár frissítése…</p>}
         {/* Kosár tételek listája */}
         <div className="flex-grow-1 overflow-auto p-3">
           {items.length === 0 ? (
@@ -95,6 +103,8 @@ export function CartDrawer() {
                           className="btn btn-link text-muted p-0 text-decoration-none small"
                           title="Törlés a kosárból"
                           onClick={() => removeItem(product.id)}
+                          disabled={busy}
+                          aria-label={`${product.name} eltávolítása`}
                         >
                           &times;
                         </button>
@@ -102,6 +112,7 @@ export function CartDrawer() {
 
                       <div className="small text-muted mb-2">
                         {formatPrice(product.price)} / db
+                        {quantity > product.stock && <p className="text-danger">Elérhető: {product.stock} db</p>}
                       </div>
 
                       <div className="d-flex justify-content-between align-items-center">
@@ -110,6 +121,8 @@ export function CartDrawer() {
                             type="button"
                             className="btn btn-outline-secondary rounded-0"
                             onClick={() => updateQuantity(product.id, quantity - 1)}
+                            disabled={busy}
+                            aria-label="Mennyiség csökkentése"
                           >
                             &minus;
                           </button>
@@ -120,7 +133,8 @@ export function CartDrawer() {
                             type="button"
                             className="btn btn-outline-secondary rounded-0"
                             onClick={() => updateQuantity(product.id, quantity + 1)}
-                            disabled={quantity >= product.stock}
+                            disabled={busy || quantity >= product.stock}
+                            aria-label="Mennyiség növelése"
                           >
                             +
                           </button>
@@ -149,7 +163,8 @@ export function CartDrawer() {
             <div className="d-grid gap-2">
               <Link
                 to={PATHS.checkout}
-                className="btn btn-dark rounded-0 py-2 text-center"
+                className={`btn btn-dark rounded-0 py-2 text-center${busy ? ' disabled' : ''}`}
+                aria-disabled={busy}
                 onClick={closeCart}
               >
                 Tovább a pénztárhoz
@@ -164,7 +179,6 @@ export function CartDrawer() {
             </div>
           </div>
         )}
-      </aside>
-    </>
+      </dialog>
   );
 }
