@@ -34,7 +34,7 @@ test('cart ownership, stock checks, competing checkouts and order history', asyn
     const res = await fetch(base + path, {
       method, headers: { cookie, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     });
-    const json = await res.json();
+    const json = res.status === 204 ? {} : await res.json();
     if (expected) assert.equal(res.status, expected, `${method} ${path}: ${json.error?.message}`);
     return { status: res.status, data: json.data, cookie: res.headers.get('set-cookie')?.split(';')[0] };
   }
@@ -85,6 +85,46 @@ test('cart ownership, stock checks, competing checkouts and order history', asyn
   assert.equal(orders[0].status, 'PAID');
   assert.equal(orders[0].items[0].unitPrice, 10000);
   assert.equal(orders[0].totalAmount, 20000);
+
+  await t.test('only admins can collect cash and fulfill paid orders once', async () => {
+    const admin = (await request('', 'POST', '/auth/login', {
+      email: 'admin@webshop.local', password: 'Admin123!',
+    }, 200)).cookie;
+    const path = '/admin/orders';
+    const change = (cookie, id, status, expected) =>
+      request(cookie, 'PATCH', `${path}/${id}`, { status }, expected);
+    const paidId = orders[0].id;
+    const codId = cod.data.orderNumber;
+    await request('', 'GET', path, undefined, 401);
+    await request(first, 'GET', path, undefined, 403);
+    await change(first, paidId, 'FULFILLED', 403);
+    await change('', paidId, 'FULFILLED', 401);
+    const all = await get(admin, path);
+    const paidOrder = all.find((order) => order.id === paidId);
+    const cashOrder = all.find((order) => order.id === codId);
+    assert.notEqual(paidOrder.userId, cashOrder.userId);
+    assert.equal(paidOrder.note, details.note);
+    assert.equal(cashOrder.paymentMethod, 'cod');
+    assert.equal(cashOrder.shippingCost, 1490);
+    assert.equal(cashOrder.phone, details.phone);
+    assert.ok(all.every((order) => order.status !== 'STARTED'));
+    await change(admin, 'WSP-1', 'FULFILLED', 404); // seeded open cart
+    await change(admin, paidId, 'STARTED', 400);
+    await change(admin, codId, 'FULFILLED', 409);
+    await change(admin, codId, 'PAID', 200);
+    await change(admin, codId, 'PAID', 409);
+    assert.equal((await get(second, '/orders'))[0].status, 'PAID');
+    await change(admin, codId, 'FULFILLED', 200);
+    const results = await Promise.all([1, 2].map(() => change(admin, paidId, 'FULFILLED')));
+    assert.deepEqual(results.map((result) => result.status).sort(), [200, 409]);
+    await change(admin, paidId, 'PAID', 409);
+    assert.equal((await get(first, '/orders'))[0].status, 'FULFILLED');
+    assert.equal((await get(second, '/orders'))[0].status, 'FULFILLED');
+    const [[cash]] = await pool.execute('SELECT paid_at FROM baskets WHERE id = ?', [Number(codId.slice(4))]);
+    assert.ok(cash.paid_at);
+    await request(admin, 'POST', '/auth/logout', {}, 204);
+  });
+
   const [[row]] = await pool.execute('SELECT stock FROM products WHERE id = ?', [productId]);
   assert.equal(row.stock, 0);
 });

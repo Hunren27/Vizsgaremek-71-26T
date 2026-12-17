@@ -55,4 +55,15 @@ export class CartService {
   async orders() {
     return (await this.http.get<ApiResponse<Order[]>>('/orders')).data;
   }
+
+  async adminOrders() {
+    return (await this.http.get<ApiResponse<Order[]>>('/admin/orders')).data;
+  }
+
+  async updateOrderStatus(id: string, status: 'PAID' | 'FULFILLED') {
+    const response = await this.http.patch<ApiResponse<Pick<Order, 'id' | 'status'>>>(
+      `/admin/orders/${encodeURIComponent(id)}`, { status },
+    );
+    return response.data;
+  }
 }

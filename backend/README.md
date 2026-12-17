@@ -24,6 +24,15 @@ These endpoints use the signed-in session for ownership. Cart versions cover the
 - `POST /orders` takes `version`, `fullName`, `email`, `phone`, `postalCode`, `city`, `address`, `paymentMethod` (`card` or `cod`) and optional `note`. In one transaction the server locks the customer and products, validates stock and prices, records the delivery details and unit prices, and deducts stock. Shipping is 1,490 HUF below 20,000 HUF and free from that amount. Success returns a receipt and empty cart. A 409 means refresh the cart and review it before retrying.
 - `GET /orders` reads only the current customer's orders, newest first. The checkout contact email does not grant account access.
 
+## Admin orders
+
+Both routes require an admin session (401 for guests, 403 for customers).
+
+- `GET /admin/orders` lists submitted orders across accounts, newest first. It excludes open baskets. Contact, delivery, payment and line details come from the same records as customer history. Older fixtures may lack checkout details.
+- `PATCH /admin/orders/WSP-19` accepts `{"status":"PAID"}` to record collection of a `PLACED` cash-on-delivery order, or `{"status":"FULFILLED"}` to complete a `PAID` order. Use the `id` from the list. Success returns the order ID and new status.
+
+Each update checks the previous state in the database write. Repeated, reversed or skipped transitions return 409; refresh the list before trying again. An unknown order or open basket returns 404. Stock is deducted only at checkout.
+
 ## Product API
 
 `GET` and `POST` use `/products`; `GET`, `PUT`, `PATCH` and `DELETE` use `/products/:id`. Product writes take `name`, `description`, `price` and `stock`. Successful JSON responses use a `data` field; deletes return `204`. Product and image reads are public. Writes require an admin session (401 for guests, 403 for customers).
@@ -50,4 +59,4 @@ The backend verifies its MySQL connection, required tables and columns, and buil
 
 With MySQL running, copy `.env.example` to `.env`. Use `DB_HOST=localhost` and `DB_PORT=3307` if connecting to the Docker database from the host, then run `npm ci` and `npm run dev`. The backend and database connection settings must agree.
 
-For `npm test`, initialize a separate MySQL database named `webshop_test` with both SQL files from `database/init` in order. Copy `.env.test.example` to `.env.test` and set credentials with access to that database. HTTP integration tests cover authentication, product permissions, cart ownership, stock and price changes, concurrent submissions, shipping, both payment options and order history.
+For `npm test`, initialize a separate MySQL database named `webshop_test` with both SQL files from `database/init` in order. Copy `.env.test.example` to `.env.test` and set credentials with access to that database. HTTP integration tests cover authentication, product permissions, cart ownership, stock and price changes, concurrent submissions, shipping, both payment options, customer history, admin permissions and competing fulfillment requests.

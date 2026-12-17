@@ -114,26 +114,57 @@ export function checkout(userId, input) {
   });
 }
 
-export async function listOrders(userId) {
+export function listOrders(userId) {
+  return readOrders('b.user_id = ?', [userId]);
+}
+
+export function listAdminOrders() {
+  return readOrders('TRUE', []);
+}
+
+async function readOrders(scope, params) {
   const [rows] = await pool.execute(
-    `SELECT b.id, b.progress, COALESCE(c.placed_at, b.paid_at, b.created_at) AS placedAt,
+    `SELECT b.id, b.user_id AS userId, b.progress, COALESCE(c.placed_at, b.paid_at, b.created_at) AS placedAt,
+            c.phone, c.note, c.payment_method AS paymentMethod, c.shipping_cost AS shippingCost,
             COALESCE(c.full_name, u.name) AS customerName, COALESCE(c.email, u.email) AS customerEmail,
             CONCAT(c.postal_code, ' ', c.city, ', ', c.address) AS shippingAddress, c.total_amount AS total,
             bp.product_id AS productId, p.name AS productName, bp.unit_price AS unitPrice, bp.quantity
      FROM baskets b JOIN users u ON u.id = b.user_id
      JOIN basket_products bp ON bp.basket_id = b.id JOIN products p ON p.id = bp.product_id
      LEFT JOIN checkout_details c ON c.basket_id = b.id
-     WHERE b.user_id = ? AND b.progress IN ('PLACED', 'PAID', 'FULFILLED')
-     ORDER BY placedAt DESC, b.id DESC, bp.product_id`, [userId],
+     WHERE ${scope} AND b.progress IN ('PLACED', 'PAID', 'FULFILLED')
+     ORDER BY placedAt DESC, b.id DESC, bp.product_id`, params,
   );
   return Array.from(Map.groupBy(rows, (row) => row.id).values(), (lines) => {
     const first = lines[0];
     return {
-      id: `WSP-${first.id}`, userId, customerName: first.customerName, customerEmail: first.customerEmail,
+      id: `WSP-${first.id}`, userId: first.userId, customerName: first.customerName, customerEmail: first.customerEmail,
+      phone: first.phone, note: first.note, paymentMethod: first.paymentMethod, shippingCost: first.shippingCost,
       shippingAddress: first.shippingAddress ?? '—', status: first.progress, createdAt: first.placedAt,
       totalAmount: first.total ?? lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0),
       items: lines.map(({ productId, productName, unitPrice, quantity }) =>
         ({ productId, productName, unitPrice, quantity })),
     };
   });
+}
+
+export async function updateOrderStatus(id, status) {
+  // The condition is part of the write so only one admin can advance a given state.
+  const [result] = status === 'PAID'
+    ? await pool.execute(
+      `UPDATE baskets b JOIN checkout_details c ON c.basket_id = b.id
+       SET b.progress = 'PAID', b.paid_at = UTC_TIMESTAMP()
+       WHERE b.id = ? AND b.progress = 'PLACED' AND c.payment_method = 'cod' AND b.paid_at IS NULL`, [id],
+    )
+    : await pool.execute(
+      `UPDATE baskets SET progress = 'FULFILLED' WHERE id = ? AND progress = 'PAID'`, [id],
+    );
+  if (!result.affectedRows) {
+    const [orders] = await pool.execute(
+      "SELECT id FROM baskets WHERE id = ? AND progress IN ('PLACED', 'PAID', 'FULFILLED')", [id],
+    );
+    if (!orders.length) throw ApiError.notFound('Order');
+    throw new ApiError(409, ERROR_CODES.ORDER_STATUS_CONFLICT, 'Order cannot advance to this status');
+  }
+  return { id: `WSP-${id}`, status };
 }

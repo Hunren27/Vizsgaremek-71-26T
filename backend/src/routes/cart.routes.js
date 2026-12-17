@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { requireUser, sameOrigin } from '../middlewares/session.js';
+import { requireAdmin, requireUser, sameOrigin } from '../middlewares/session.js';
 import { validate } from '../middlewares/validate.js';
-import { checkout, getCart, listOrders, replaceCart } from '../services/cart.service.js';
+import { checkout, getCart, listAdminOrders, listOrders, replaceCart, updateOrderStatus } from '../services/cart.service.js';
 import { created, ok } from '../utils/response.js';
 
 const version = z.string().regex(/^[a-f0-9]{64}$/);
@@ -42,3 +42,15 @@ orderRouter.post('/', validate({ body: order }), async (req, res) => {
   created(res, await checkout(req.user.id, req.body));
 });
 orderRouter.get('/', async (req, res) => ok(res, await listOrders(req.user.id)));
+
+const orderParams = z.object({
+  id: z.string().regex(/^WSP-[1-9]\d*$/).transform((id) => Number(id.slice(4))).pipe(z.int().max(4294967295)),
+});
+const statusChange = z.strictObject({ status: z.enum(['PAID', 'FULFILLED']) });
+
+export const adminOrderRouter = Router();
+adminOrderRouter.use(sameOrigin, requireUser, requireAdmin);
+adminOrderRouter.get('/', async (req, res) => ok(res, await listAdminOrders()));
+adminOrderRouter.patch('/:id', validate({ params: orderParams, body: statusChange }), async (req, res) => {
+  ok(res, await updateOrderStatus(req.params.id, req.body.status));
+});

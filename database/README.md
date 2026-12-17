@@ -15,6 +15,8 @@ MySQL 8.4 runs in Docker and is reachable on port 3307 from the host. phpMyAdmin
 
 The active basket is the newest `STARTED` basket after the last checkout. Checkout records `PAID` with a payment time for simulated cards, or `PLACED` with no payment time for cash on delivery. History uses `placed_at` and saved unit prices. Older fixtures without checkout details use the payment time and line totals.
 
+Admins can advance cash-on-delivery orders from `PLACED` to `PAID`, setting `paid_at` in UTC. Fulfillment changes only `baskets.progress` from `PAID` to `FULFILLED`, preserving the payment time, checkout totals and stock.
+
 ## Demo data
 
 A fresh database has 100 products, six example images, 10 users, 16 baskets and 31 basket lines. Local demo accounts include `admin@webshop.local` (`Admin123!`) and `anna.kovacs@example.com` (`Customer123!`).

@@ -1,6 +1,6 @@
 # WebShopProject
 
-WebShopProject is an online shop built as an exam project. It is designed to let customers browse the product catalogue, add items to a basket, and place an order. An administration area will let staff review orders, mark them as fulfilled, and manage customer accounts. The separate `/dev/crud` page tests the REST API. Product images are stored in MySQL.
+WebShopProject is an online shop built as an exam project. Customers can browse the catalogue, add items to a basket and place an order. Admins can manage products, review orders, record cash payments and mark paid orders as fulfilled. The separate `/dev/crud` page tests the REST API. Product images are stored in MySQL.
 
 ## Stack and architecture
 
@@ -50,14 +50,11 @@ Review feature branches, then merge locally and push. This project does not use 
 
 The catalogue, accounts, signed-in carts, checkout, customer order history and admin product editor use MySQL. [Sign in](http://localhost:3000/bejelentkezes) or register to merge a guest cart and place an order. See [admin setup](database/README.md#demo-data) for new and existing databases.
 
-Card payments are simulated. Cash on delivery leaves the order unpaid. Admin order and user screens still show browser-local demo data.
+Card payments are simulated. At [Admin orders](http://localhost:3000/admin/orders), record cash on delivery after collection, then mark the paid order fulfilled. Customers see the saved status in their order history. The admin user screen still uses browser-local demo data.
 
-Verified with the frontend production build, backend schema check and [HTTP integration tests](backend/README.md#run-locally) on MySQL 8.4. The guest cart, registration, checkout and receipt in account history were also verified in Chromium.
+Verified with the frontend production build, backend schema check and [HTTP integration tests](backend/README.md#run-locally) on MySQL 8.4. The guest cart, registration, checkout, account history and admin fulfillment were also verified in Chromium.
 
 ## Next steps
 
 1. **Storefront UI:** Display product images from the existing image API.
-2. **Cash on delivery:** Let admins record payment on collection.
-3. **Admin login:** Apply the existing admin role check to the upcoming order and user APIs.
-4. **Order status:** List paid orders in the admin area and let admins mark completed orders as `FULFILLED`.
-5. **User management:** Let admins create and delete customer accounts. Ask for confirmation before deleting and show a clear message if existing orders prevent deletion.
+2. **User management:** Connect the admin screen to admin-only APIs for creating and deleting customer accounts. Ask for confirmation before deleting and show a clear message if existing orders prevent deletion.

@@ -1,8 +1,8 @@
-import type { Order, OrderStatus } from '../models/Order';
+import type { Order } from '../models/Order';
 
 const ORDERS_STORAGE_KEY = 'webshop_orders_v1';
 
-// Összes tárolt rendelés lekérése
+// Only the demo user management page still uses local orders.
 export function getStoredOrders(): Order[] {
   try {
     const raw = localStorage.getItem(ORDERS_STORAGE_KEY);
@@ -12,12 +12,4 @@ export function getStoredOrders(): Order[] {
   } catch {
     return [];
   }
-}
-
-// Legacy admin prototype only. Storefront orders are persisted through the API.
-export function updateStoredOrderStatus(orderId: string, status: OrderStatus): void {
-  const updated = getStoredOrders().map((order) =>
-    order.id === orderId ? { ...order, status } : order
-  );
-  localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(updated));
 }

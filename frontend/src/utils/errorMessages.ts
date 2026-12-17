@@ -2,6 +2,7 @@ import { HttpError } from '../api/http/HttpError';
 
 // Backend error codes -> texts shown to the user (the UI is Hungarian)
 const MESSAGES: Record<string, string> = {
+  ORDER_STATUS_CONFLICT: 'A rendelés állapota megváltozott, vagy a művelet nem engedélyezett. Frissítsd a listát!',
   CART_CHANGED: 'A kosár tartalma vagy az ár megváltozott. Ellenőrizd a frissített kosarat!',
   STOCK_UNAVAILABLE: 'Nincs elegendő készlet. Ellenőrizd a mennyiségeket a kosárban!',
   INVALID_CREDENTIALS: 'Hibás e-mail cím vagy jelszó.',

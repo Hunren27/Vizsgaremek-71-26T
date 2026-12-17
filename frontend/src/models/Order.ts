@@ -12,6 +12,10 @@ export interface Order {
   userId: number | null;
   customerName: string;
   customerEmail: string;
+  phone: string | null;
+  note: string | null;
+  paymentMethod: 'card' | 'cod' | null;
+  shippingCost: number | null;
   shippingAddress: string;
   items: OrderItem[];
   totalAmount: number;
