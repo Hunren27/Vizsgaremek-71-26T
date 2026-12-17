@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { productService } from '../api';
 import { ErrorAlert } from '../components/common/ErrorAlert';
+import { ProductImage } from '../components/product/ProductImage';
 import { useCart } from '../context/CartContext';
 import type { Product } from '../models/Product';
 import { PATHS } from '../router/paths';
@@ -91,9 +92,7 @@ export function ProductDetailsPage() {
             className="bg-light border d-flex align-items-center justify-content-center"
             style={{ aspectRatio: '1 / 1' }}
           >
-            <span className="text-muted display-1 fw-light select-none">
-              {product.name.charAt(0).toUpperCase()}
-            </span>
+            <ProductImage id={product.id} name={product.name} imageType={product.imageType} eager />
           </div>
         </div>
 

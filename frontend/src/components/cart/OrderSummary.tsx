@@ -1,5 +1,6 @@
 import type { CartItem } from '../../api/CartService';
 import { formatPrice } from '../../utils/formatPrice';
+import { ProductImage } from '../product/ProductImage';
 
 interface OrderSummaryProps {
   items: CartItem[];
@@ -20,8 +21,9 @@ export function OrderSummary({
 
       <div className="border-bottom pb-3 mb-3">
         {items.map(({ product, quantity }) => (
-          <div key={product.id} className="d-flex justify-content-between small mb-2">
-            <span>
+          <div key={product.id} className="d-flex align-items-center gap-2 small mb-2">
+            <ProductImage id={product.id} name={product.name} imageType={product.imageType} size={48} />
+            <span className="me-auto">
               {product.name} <strong>&times; {quantity}</strong>
             </span>
             <span>{formatPrice(product.price * quantity)}</span>

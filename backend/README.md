@@ -45,7 +45,7 @@ These endpoints require an admin session and manage customer accounts only. They
 
 `GET` and `POST` use `/products`; `GET`, `PUT`, `PATCH` and `DELETE` use `/products/:id`. Product writes take `name`, `description`, `price` and `stock`. Successful JSON responses use a `data` field; deletes return `204`. Product and image reads are public. Writes require an admin session (401 for guests, 403 for customers).
 
-For product images, use `GET`, `PUT` or `DELETE` on `/products/:id/image`. For `PUT`, send raw JPEG, PNG or WebP bytes (up to 2 MiB) with the matching `Content-Type`. The JSON product routes do not carry the image.
+For product images, use `GET`, `PUT` or `DELETE` on `/products/:id/image`. For `PUT`, send raw JPEG, PNG or WebP bytes (up to 2 MiB) with the matching `Content-Type`. Product, cart and order responses include `imageType` (a MIME type or `null`) so clients can skip missing images without embedding binary data in JSON. Order lines reference the current photo. Image changes do not affect cart versions or historical prices.
 
 The development resources below are opt-in. Set a random `DEV_CRUD_TOKEN` of at least 32 characters in `backend/.env`, rebuild the backend and send `Authorization: Bearer <token>`.
 

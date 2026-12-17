@@ -4,7 +4,7 @@ import type { Product } from '../models/Product';
 import type { HttpClient } from './http/HttpClient';
 
 export interface CartItem {
-  product: Pick<Product, 'id' | 'name' | 'price' | 'stock'>;
+  product: Pick<Product, 'id' | 'name' | 'price' | 'stock' | 'imageType'>;
   quantity: number;
 }
 

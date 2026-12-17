@@ -5,6 +5,7 @@ export interface Product {
   description: string | null;
   price: number;
   stock: number;
+  imageType: string | null;
   createdAt: string;
   updatedAt: string;
 }

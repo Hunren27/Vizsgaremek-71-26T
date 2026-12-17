@@ -3,6 +3,7 @@ export type OrderStatus = 'PLACED' | 'PAID' | 'FULFILLED' | 'CANCELLED';
 export interface OrderItem {
   productId: number;
   productName: string;
+  imageType: string | null;
   unitPrice: number;
   quantity: number;
 }

@@ -6,6 +6,7 @@ import { PATHS } from '../router/paths';
 import { formatPrice } from '../utils/formatPrice';
 import { cartService } from '../api';
 import { ErrorAlert } from '../components/common/ErrorAlert';
+import { ProductImage } from '../components/product/ProductImage';
 
 // Rendelési állapotok magyar címkéi és színei
 const STATUS_LABELS: Record<OrderStatus, { text: string; badgeClass: string }> = {
@@ -109,9 +110,10 @@ export function AccountPage() {
                       {order.items.map((item) => (
                         <li
                           key={item.productId}
-                          className="d-flex justify-content-between py-1 text-secondary"
+                          className="d-flex align-items-center gap-2 py-1 text-secondary"
                         >
-                          <span>
+                          <ProductImage id={item.productId} name={item.productName} imageType={item.imageType} size={40} />
+                          <span className="me-auto">
                             {item.productName} &times; {item.quantity} db
                           </span>
                           <span>{formatPrice(item.unitPrice * item.quantity)}</span>

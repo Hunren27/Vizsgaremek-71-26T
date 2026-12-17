@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { productService } from '../api';
 import { ErrorAlert } from '../components/common/ErrorAlert';
-import { ProductForm } from '../components/product/ProductForm';
+import { ProductForm, type ImageChange } from '../components/product/ProductForm';
 import { ProductTable } from '../components/product/ProductTable';
 import type { Product, ProductInput } from '../models/Product';
 import { Link } from 'react-router';
 import { PATHS } from '../router/paths';
 
-// Skeleton CRUD page: list, create, edit and delete products through the REST API.
-// In the full app this becomes the admin page /admin/products.
 export function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -16,7 +14,7 @@ export function ProductsPage() {
   const [saveError, setSaveError] = useState<unknown>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
-  // Changing the form's key gives an empty form after a successful "create"
+  const [imageFailed, setImageFailed] = useState(false);
   const [formVersion, setFormVersion] = useState(0);
 
   const loadProducts = useCallback(async () => {
@@ -37,26 +35,39 @@ export function ProductsPage() {
 
   function startEditing(product: Product) {
     setSaveError(null);
+    setImageFailed(false);
+    setFormVersion((version) => version + 1);
     setEditing(product);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function cancelEditing() {
     setSaveError(null);
+    setImageFailed(false);
+    setFormVersion((version) => version + 1);
     setEditing(null);
   }
 
-  async function handleSubmit(input: ProductInput) {
+  async function handleSubmit(input: ProductInput, image: ImageChange) {
     setIsSaving(true);
     setSaveError(null);
+    setImageFailed(false);
     try {
-      if (editing) {
-        await productService.update(editing.id, input);
-      } else {
-        await productService.create(input);
+      const saved = editing
+        ? await productService.update(editing.id, input)
+        : await productService.create(input);
+      try {
+        if (image) await productService.uploadImage(saved.id, image);
+        else if (image === null && saved.imageType) await productService.removeImage(saved.id);
+      } catch (error) {
+        // Keep the selected file and saved ID so retrying never creates a second product.
+        setEditing(saved);
+        setImageFailed(true);
+        setSaveError(error);
+        await loadProducts();
+        return;
       }
-      setEditing(null);
-      setFormVersion((version) => version + 1);
+      cancelEditing();
       await loadProducts();
     } catch (error) {
       setSaveError(error);
@@ -70,13 +81,16 @@ export function ProductsPage() {
       return;
     }
     try {
+      setIsSaving(true);
       await productService.remove(product.id);
       if (editing?.id === product.id) {
-        setEditing(null);
+        cancelEditing();
       }
       await loadProducts();
     } catch (error) {
       setLoadError(error);
+    } finally {
+      setIsSaving(false);
     }
   }
 
@@ -101,10 +115,13 @@ export function ProductsPage() {
         </div>
       </div>
 
+      {imageFailed && <p role="alert" className="alert alert-warning">
+        A termék adatai elmentve, de a képmódosítás nem sikerült. Próbáld újra a mentést.
+      </p>}
       {saveError !== null && <ErrorAlert error={saveError} />}
 
       <ProductForm
-        key={editing ? `edit-${editing.id}` : `new-${formVersion}`}
+        key={formVersion}
         product={editing}
         isSaving={isSaving}
         onSubmit={handleSubmit}
@@ -119,7 +136,7 @@ export function ProductsPage() {
           </div>
         </div>
       ) : (
-        <ProductTable products={products} onEdit={startEditing} onDelete={handleDelete} />
+        <ProductTable products={products} disabled={isSaving} onEdit={startEditing} onDelete={handleDelete} />
       )}
     </div>
   );

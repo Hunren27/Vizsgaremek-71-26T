@@ -54,9 +54,11 @@ Card payments are simulated. At [Admin orders](http://localhost:3000/admin/order
 
 At [Admin users](http://localhost:3000/admin/users), admins can create customer logins and see each customer's order count. Deleting a customer requires confirmation and is blocked once they have submitted an order, even before payment.
 
-Verified with the frontend production build, backend schema check and [HTTP integration tests](backend/README.md#run-locally) on MySQL 8.4. The guest cart, registration, checkout, account history, admin fulfillment and customer management were also verified in Chromium.
+At [Admin products](http://localhost:3000/admin/products), preview, upload, replace or remove a product image. The storefront and order views use the current product image or a product initial when no image is available. The [frontend guide](frontend/README.md#product-images) covers file limits and saving.
+
+Verified with the frontend production build, backend schema check and [HTTP integration tests](backend/README.md#run-locally) on MySQL 8.4. Chromium checks covered guest carts, registration, checkout, account history, admin fulfillment, customer management and the product image workflow.
 
 ## Next steps
 
-1. **Storefront UI:** Display product images from the existing image API.
-2. **Product editor:** Let admins upload, replace and remove product images from the editor.
+1. **Demo catalogue:** Replace the shared sample image with product-specific photos.
+2. **Image delivery:** Consider smaller thumbnail variants if the catalogue grows. The browser currently scales each original image.

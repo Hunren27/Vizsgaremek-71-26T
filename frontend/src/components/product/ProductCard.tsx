@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import type { Product } from '../../models/Product';
 import { getProductDetailsPath } from '../../router/paths';
 import { formatPrice } from '../../utils/formatPrice';
+import { ProductImage } from './ProductImage';
 
 interface ProductCardProps {
   product: Product;
@@ -12,15 +13,12 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <div className="card h-100 border-0 shadow-sm product-card">
-      {/* Négyzetes termékkép helyőrző */}
       <Link to={getProductDetailsPath(product.id)} className="text-decoration-none">
         <div
           className="bg-light d-flex align-items-center justify-content-center position-relative overflow-hidden"
           style={{ aspectRatio: '1 / 1' }}
         >
-          <span className="text-muted fs-1 fw-light select-none">
-            {product.name.charAt(0).toUpperCase()}
-          </span>
+          <ProductImage id={product.id} name={product.name} imageType={product.imageType} />
           {isOutOfStock && (
             <span className="badge bg-secondary position-absolute top-0 end-0 m-2 rounded-0">
               Elfogyott

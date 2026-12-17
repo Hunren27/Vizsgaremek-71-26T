@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { ErrorAlert } from '../common/ErrorAlert';
+import { ProductImage } from '../product/ProductImage';
 import { useCart } from '../../context/CartContext';
 import { getProductDetailsPath, PATHS } from '../../router/paths';
 import { formatPrice } from '../../utils/formatPrice';
@@ -78,14 +79,13 @@ export function CartDrawer() {
               {items.map(({ product, quantity }) => (
                 <li key={product.id} className="list-group-item px-0 py-3">
                   <div className="d-flex gap-3">
-                    {/* Kis négyzetes kép helyőrző */}
                     <Link
                       to={getProductDetailsPath(product.id)}
                       onClick={closeCart}
                       className="bg-light border d-flex align-items-center justify-content-center text-decoration-none text-muted fw-light flex-shrink-0"
                       style={{ width: '64px', height: '64px' }}
                     >
-                      {product.name.charAt(0).toUpperCase()}
+                      <ProductImage id={product.id} name={product.name} imageType={product.imageType} size={62} />
                     </Link>
 
                     {/* Termék név, ár, darabszám */}

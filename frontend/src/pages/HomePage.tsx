@@ -12,7 +12,9 @@ export function HomePage() {
   useEffect(() => {
     productService
       .getAll()
-      .then((data) => setFeaturedProducts(data.slice(0, 3)))
+      .then((data) => setFeaturedProducts(
+        data.sort((a, b) => Number(!!b.imageType) - Number(!!a.imageType)).slice(0, 3)
+      ))
       .catch(() => setFeaturedProducts([]))
       .finally(() => setIsLoading(false));
   }, []);

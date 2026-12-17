@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { cartService } from '../api';
 import { ErrorAlert } from '../components/common/ErrorAlert';
+import { ProductImage } from '../components/product/ProductImage';
 import type { Order, OrderStatus } from '../models/Order';
 import { PATHS } from '../router/paths';
 import { formatPrice } from '../utils/formatPrice';
@@ -156,7 +157,8 @@ export function AdminOrdersPage() {
                     <td>
                       <ul className="list-unstyled mb-0">
                         {order.items.map((item) => (
-                          <li key={item.productId}>
+                          <li key={item.productId} className="d-flex align-items-center gap-2 py-1">
+                            <ProductImage id={item.productId} name={item.productName} imageType={item.imageType} size={36} />
                             {item.productName} – {item.quantity} × {formatPrice(item.unitPrice)}
                           </li>
                         ))}

@@ -95,6 +95,28 @@ test('cart ownership, stock checks, competing checkouts and order history', asyn
   assert.equal(two.total, 20000);
   assert.equal((await get(first)).version, two.version);
   const other = await save(second, await get(second), 2);
+  const imagePath = `${base}/products/${productId}/image`;
+  const image = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+    'base64',
+  );
+  const upload = (cookie, body) => fetch(imagePath, {
+    method: 'PUT', headers: { cookie, 'Content-Type': 'image/png' }, body,
+  });
+  await t.test('image availability follows admin uploads without changing the cart version', async () => {
+    assert.equal(two.items[0].product.imageType, null);
+    assert.equal((await upload(first, image)).status, 403);
+    assert.equal((await upload(admin, Buffer.from('not a PNG'))).status, 400);
+    assert.equal((await upload(admin, image)).status, 204);
+    const response = await fetch(imagePath);
+    assert.equal(response.headers.get('content-type'), 'image/png');
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), image);
+    assert.equal((await get('', `/products/${productId}`)).imageType, 'image/png');
+    assert.equal((await get('', '/products')).find((p) => p.id === productId).imageType, 'image/png');
+    const current = await get(first);
+    assert.equal(current.items[0].product.imageType, 'image/png');
+    assert.equal(current.version, two.version);
+  });
   await request(second, 'POST', '/orders', { ...details, version: two.version }, 409);
   const input = { ...details, version: two.version };
   await request(first, 'POST', '/orders', { ...input, total: 1 }, 400);
@@ -116,6 +138,11 @@ test('cart ownership, stock checks, competing checkouts and order history', asyn
   assert.equal(orders.length, 1);
   assert.equal(orders[0].status, 'PAID');
   assert.equal(orders[0].items[0].unitPrice, 10000);
+  assert.equal(orders[0].items[0].imageType, 'image/png');
+  await request(first, 'DELETE', `/products/${productId}/image`, undefined, 403);
+  await request(admin, 'DELETE', `/products/${productId}/image`, undefined, 204);
+  assert.equal((await get(first, '/orders'))[0].items[0].imageType, null);
+  assert.equal((await get('', `/products/${productId}`)).imageType, null);
   assert.equal(orders[0].totalAmount, 20000);
 
   await t.test('both unpaid and paid orders protect the owner, regardless of checkout email', async () => {

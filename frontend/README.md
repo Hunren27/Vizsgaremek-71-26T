@@ -13,6 +13,15 @@ Sign in as an admin before changing products or images. The other five resources
 For an existing product, select **Termékek** and use **Termékkép** to upload, preview or remove an image.
 
 The [backend docs](../backend/README.md) list the available endpoints.
+
+## Product images
+
+On `/admin/products`, choose a JPEG, PNG or WebP file up to 2 MiB when creating or editing a product. Check the preview and submit the form. Choosing another file replaces the image. **Kép törlése** stages removal; save and confirm to remove only the image. Undo a pending change with **Képmódosítás visszavonása**.
+
+The editor saves the product first to obtain its ID. If the image request fails, the form keeps the saved ID and selection so you can retry without duplicating the product.
+
+Featured products prioritize items with images. Cards, details, carts, checkout, order history and admin tables show the current image. Missing or unreadable images fall back to the product initial.
+
 ## User Flows
 
 ### 1. Customer Flow (Browse -> Cart -> Checkout -> Account)

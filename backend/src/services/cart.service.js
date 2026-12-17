@@ -30,7 +30,8 @@ async function load(db, userId, lock = false) {
   const id = baskets[0]?.id ?? null;
   if (!id) return { id, cart: snapshot(userId, null, []) };
   const [rows] = await db.execute(
-    `SELECT p.id, p.name, p.price, p.stock, bp.quantity
+    `SELECT p.id, p.name, p.price, p.stock, bp.quantity,
+            (SELECT media_type FROM product_images WHERE product_id = p.id) AS imageType
      FROM basket_products bp JOIN products p ON p.id = bp.product_id
      WHERE bp.basket_id = ? ORDER BY bp.product_id ${lock ? 'FOR UPDATE' : ''}`, [id],
   );
@@ -128,7 +129,8 @@ async function readOrders(scope, params) {
             c.phone, c.note, c.payment_method AS paymentMethod, c.shipping_cost AS shippingCost,
             COALESCE(c.full_name, u.name) AS customerName, COALESCE(c.email, u.email) AS customerEmail,
             CONCAT(c.postal_code, ' ', c.city, ', ', c.address) AS shippingAddress, c.total_amount AS total,
-            bp.product_id AS productId, p.name AS productName, bp.unit_price AS unitPrice, bp.quantity
+            bp.product_id AS productId, p.name AS productName, bp.unit_price AS unitPrice, bp.quantity,
+            (SELECT media_type FROM product_images WHERE product_id = p.id) AS imageType
      FROM baskets b JOIN users u ON u.id = b.user_id
      JOIN basket_products bp ON bp.basket_id = b.id JOIN products p ON p.id = bp.product_id
      LEFT JOIN checkout_details c ON c.basket_id = b.id
@@ -142,8 +144,8 @@ async function readOrders(scope, params) {
       phone: first.phone, note: first.note, paymentMethod: first.paymentMethod, shippingCost: first.shippingCost,
       shippingAddress: first.shippingAddress ?? '—', status: first.progress, createdAt: first.placedAt,
       totalAmount: first.total ?? lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0),
-      items: lines.map(({ productId, productName, unitPrice, quantity }) =>
-        ({ productId, productName, unitPrice, quantity })),
+      items: lines.map(({ productId, productName, unitPrice, quantity, imageType }) =>
+        ({ productId, productName, unitPrice, quantity, imageType })),
     };
   });
 }
