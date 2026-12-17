@@ -13,6 +13,11 @@ export interface LoginInput {
   password: string;
 }
 
+export interface Customer extends User {
+  role: 'CUSTOMER';
+  orderCount: number;
+}
+
 export interface RegisterInput {
   name: string;
   email: string;

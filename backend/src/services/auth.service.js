@@ -28,14 +28,24 @@ async function startSession(connection, user, previousToken) {
   return { token, user: publicUser(user) };
 }
 
-export async function register({ name, email, password }, previousToken) {
-  const hash = await bcrypt.hash(password, HASH_COST);
+async function insertCustomer(connection, { name, email }, hash) {
+  const [result] = await connection.execute(
+    "INSERT INTO users (name, email, password_hash, account_type) VALUES (?, ?, ?, 'USER')",
+    [name, email, hash],
+  );
+  return { id: result.insertId, name, email, account_type: 'USER' };
+}
+
+export async function createCustomer(input) {
+  const hash = await bcrypt.hash(input.password, HASH_COST);
+  return publicUser(await insertCustomer(pool, input, hash));
+}
+
+export async function register(input, previousToken) {
+  const hash = await bcrypt.hash(input.password, HASH_COST);
   return inTransaction(async (connection) => {
-    const [result] = await connection.execute(
-      "INSERT INTO users (name, email, password_hash, account_type) VALUES (?, ?, ?, 'USER')",
-      [name, email, hash],
-    );
-    return startSession(connection, { id: result.insertId, name, email, account_type: 'USER' }, previousToken);
+    const user = await insertCustomer(connection, input, hash);
+    return startSession(connection, user, previousToken);
   });
 }
 

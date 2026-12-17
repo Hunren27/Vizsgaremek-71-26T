@@ -36,7 +36,7 @@ test('cart ownership, stock checks, competing checkouts and order history', asyn
     });
     const json = res.status === 204 ? {} : await res.json();
     if (expected) assert.equal(res.status, expected, `${method} ${path}: ${json.error?.message}`);
-    return { status: res.status, data: json.data, cookie: res.headers.get('set-cookie')?.split(';')[0] };
+    return { status: res.status, data: json.data, code: json.error?.code, cookie: res.headers.get('set-cookie')?.split(';')[0] };
   }
   const get = async (cookie, path = '/cart') => (await request(cookie, 'GET', path, undefined, 200)).data;
   const save = async (cookie, cart, quantity, status = 200) =>
@@ -51,6 +51,38 @@ test('cart ownership, stock checks, competing checkouts and order history', asyn
   await request('', 'POST', '/orders', details, 401);
   const [first, second] = await Promise.all(emails.map(async (email) =>
     (await request('', 'POST', '/auth/register', { email, name: 'Test', password: 'Test-pass-123' }, 201)).cookie));
+
+  const adminLogin = await request('', 'POST', '/auth/login', {
+    email: 'admin@webshop.local', password: 'Admin123!',
+  }, 200);
+  const admin = adminLogin.cookie;
+  const users = '/admin/users';
+  const remove = (cookie, id, status) => request(cookie, 'DELETE', `${users}/${id}`, undefined, status);
+  await t.test('admins create login accounts and can remove customers with only an open cart', async () => {
+    const email = `${randomUUID()}@example.com`;
+    emails.push(email);
+    const input = { name: 'New Customer', email, password: 'Customer-pass-123' };
+    await request('', 'GET', users, undefined, 401);
+    await request(first, 'GET', users, undefined, 403);
+    await request(first, 'POST', users, input, 403);
+    await request(admin, 'POST', users, { ...input, role: 'ADMIN' }, 400);
+    await request(admin, 'POST', users, { ...input, password: 'short' }, 400);
+    const { data: customer } = await request(admin, 'POST', users, input, 201);
+    assert.deepEqual(customer, { id: customer.id, name: input.name, email, role: 'CUSTOMER', orderCount: 0 });
+    await request(admin, 'POST', users, { ...input, email: email.toUpperCase() }, 409);
+    assert.equal((await get(admin, '/auth/me')).user.id, adminLogin.data.user.id);
+    await remove(admin, adminLogin.data.user.id, 404);
+    await remove(first, customer.id, 403);
+    const { cookie } = await request('', 'POST', '/auth/login', { email, password: input.password }, 200);
+    await save(cookie, await get(cookie), 1);
+    const list = await get(admin, users);
+    assert.deepEqual(list.find((row) => row.id === customer.id), customer);
+    assert.ok(list.every((row) => row.role === 'CUSTOMER' && row.id !== adminLogin.data.user.id));
+    await remove(admin, customer.id, 204);
+    await request(cookie, 'GET', '/cart', undefined, 401);
+    await request('', 'POST', '/auth/login', { email, password: input.password }, 401);
+    await remove(admin, customer.id, 404);
+  });
 
   const empty = await get(first);
   await save(first, empty, 4, 409);
@@ -86,10 +118,16 @@ test('cart ownership, stock checks, competing checkouts and order history', asyn
   assert.equal(orders[0].items[0].unitPrice, 10000);
   assert.equal(orders[0].totalAmount, 20000);
 
+  await t.test('both unpaid and paid orders protect the owner, regardless of checkout email', async () => {
+    const customers = await get(admin, users);
+    for (const email of emails.slice(0, 2)) {
+      const owner = customers.find((customer) => customer.email === email);
+      assert.equal(owner.orderCount, 1);
+      assert.equal((await remove(admin, owner.id, 409)).code, 'USER_HAS_ORDERS');
+    }
+  });
+
   await t.test('only admins can collect cash and fulfill paid orders once', async () => {
-    const admin = (await request('', 'POST', '/auth/login', {
-      email: 'admin@webshop.local', password: 'Admin123!',
-    }, 200)).cookie;
     const path = '/admin/orders';
     const change = (cookie, id, status, expected) =>
       request(cookie, 'PATCH', `${path}/${id}`, { status }, expected);
@@ -118,6 +156,7 @@ test('cart ownership, stock checks, competing checkouts and order history', asyn
     const results = await Promise.all([1, 2].map(() => change(admin, paidId, 'FULFILLED')));
     assert.deepEqual(results.map((result) => result.status).sort(), [200, 409]);
     await change(admin, paidId, 'PAID', 409);
+    assert.equal((await remove(admin, paidOrder.userId, 409)).code, 'USER_HAS_ORDERS');
     assert.equal((await get(first, '/orders'))[0].status, 'FULFILLED');
     assert.equal((await get(second, '/orders'))[0].status, 'FULFILLED');
     const [[cash]] = await pool.execute('SELECT paid_at FROM baskets WHERE id = ?', [Number(codId.slice(4))]);

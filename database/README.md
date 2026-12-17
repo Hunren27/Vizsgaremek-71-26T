@@ -17,6 +17,8 @@ The active basket is the newest `STARTED` basket after the last checkout. Checko
 
 Admins can advance cash-on-delivery orders from `PLACED` to `PAID`, setting `paid_at` in UTC. Fulfillment changes only `baskets.progress` from `PAID` to `FULFILLED`, preserving the payment time, checkout totals and stock.
 
+Customer deletion removes only `STARTED` baskets and their lines in the same transaction as the account. Any other basket progress or a saved checkout record protects the account. The user foreign key on baskets prevents orphaned orders; deleting an eligible account cascades to its sessions.
+
 ## Demo data
 
 A fresh database has 100 products, six example images, 10 users, 16 baskets and 31 basket lines. Local demo accounts include `admin@webshop.local` (`Admin123!`) and `anna.kovacs@example.com` (`Customer123!`).

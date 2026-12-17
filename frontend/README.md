@@ -30,4 +30,4 @@ The [backend docs](../backend/README.md) list the available endpoints.
 ### 3. Admin Flow (Protected `ADMIN` Routes)
 1. **Products (`/admin/products`)**: Create, edit, and delete catalog items (`GET/POST/PUT/DELETE /api/v1/products`).
 2. **Orders (`/admin/orders`)**: Filter saved orders by payment and fulfillment status. Use **Fizetés rögzítése** after collecting cash on delivery. Use **Teljesítés** to confirm fulfillment of a paid order. **Frissítés** loads changes made by other admins.
-3. **Users (`/admin/users`)**: Create and delete browser-local demo entries. This screen does not manage real login accounts yet.
+3. **Users (`/admin/users`)**: Create customer logins with a name, email and password. The list shows submitted order counts. Customers with orders have a visible deletion restriction. For other customers, **Törlés** asks for confirmation before removing the account and its open carts. A conflicting checkout refreshes the list and shows an error.

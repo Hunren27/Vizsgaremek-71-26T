@@ -33,6 +33,14 @@ Both routes require an admin session (401 for guests, 403 for customers).
 
 Each update checks the previous state in the database write. Repeated, reversed or skipped transitions return 409; refresh the list before trying again. An unknown order or open basket returns 404. Stock is deducted only at checkout.
 
+## Admin customers
+
+These endpoints require an admin session and manage customer accounts only. They are separate from the opt-in development `/users` API.
+
+- `GET /admin/users` returns `id`, `name`, `email`, `role` and `orderCount` for each customer. Counts use the account ID, not the checkout contact email.
+- `POST /admin/users` takes `name`, `email` and `password` under the same rules as registration. It creates a customer without replacing the admin session. Duplicate email returns 409. Role fields are rejected.
+- `DELETE /admin/users/:id` returns 204 after deleting an eligible customer, their open carts and sessions. Missing or non-customer IDs return 404. Any submitted order blocks deletion with 409 `USER_HAS_ORDERS`. The transaction takes the same user lock as checkout before checking orders, so a stale list cannot bypass the restriction.
+
 ## Product API
 
 `GET` and `POST` use `/products`; `GET`, `PUT`, `PATCH` and `DELETE` use `/products/:id`. Product writes take `name`, `description`, `price` and `stock`. Successful JSON responses use a `data` field; deletes return `204`. Product and image reads are public. Writes require an admin session (401 for guests, 403 for customers).
@@ -59,4 +67,4 @@ The backend verifies its MySQL connection, required tables and columns, and buil
 
 With MySQL running, copy `.env.example` to `.env`. Use `DB_HOST=localhost` and `DB_PORT=3307` if connecting to the Docker database from the host, then run `npm ci` and `npm run dev`. The backend and database connection settings must agree.
 
-For `npm test`, initialize a separate MySQL database named `webshop_test` with both SQL files from `database/init` in order. Copy `.env.test.example` to `.env.test` and set credentials with access to that database. HTTP integration tests cover authentication, product permissions, cart ownership, stock and price changes, concurrent submissions, shipping, both payment options, customer history, admin permissions and competing fulfillment requests.
+For `npm test`, initialize a separate MySQL database named `webshop_test` with both SQL files from `database/init` in order. Copy `.env.test.example` to `.env.test` and set credentials with access to that database. HTTP integration tests cover authentication, product permissions, cart ownership, stock and price changes, concurrent submissions, shipping, both payment options, customer history, admin permissions, competing fulfillment requests, account creation and order-protected deletion.

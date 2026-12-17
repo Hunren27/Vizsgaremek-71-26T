@@ -1,19 +1,13 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { z } from 'zod';
 import { ERROR_CODES } from '../constants/errorCodes.js';
 import { COOKIE_NAME, sameOrigin, sessionToken } from '../middlewares/session.js';
 import { validate } from '../middlewares/validate.js';
 import { currentUser, endSession, login, register, SESSION_MS } from '../services/auth.service.js';
 import { ApiError } from '../utils/ApiError.js';
 import { created, noContent, ok } from '../utils/response.js';
-import { password } from '../validators/common.schemas.js';
+import { credentials, registration } from '../validators/common.schemas.js';
 
-const credentials = z.strictObject({
-  email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
-  password,
-});
-const registration = credentials.extend({ name: z.string().trim().min(1).max(200) });
 const attempts = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
